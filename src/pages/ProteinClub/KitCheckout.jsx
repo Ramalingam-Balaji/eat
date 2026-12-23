@@ -1,0 +1,335 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  ArrowLeft, CheckCircle2, ChevronRight, Home, Loader2, LogIn, MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck, User,
+  Briefcase,
+} from "lucide-react";
+import { useProteinClubAuth } from "../../context/ProteinClubAuthContext";
+import {
+  INDIAN_STATES, MAX_KIT_QTY, createKitOrder, deleteAddress, fetchAddresses, payKitOrder, priceKitOrder, saveAddress,
+  validateAddress,
+} from "../../services/kitOrderService";
+import { money, useKitPayment } from "../../components/ProteinClub/KitOrderParts";
+import { FAMILY_GAME_PATH, KIT_CHECKOUT_PATH, ORDERS_PATH, familyGameImages, familyKitOffer, kitItems } from "./data/familyGame";
+
+const emptyAddress = { fullName: "", phone: "", line1: "", line2: "", landmark: "", city: "", state: "", pincode: "", type: "home" };
+
+const inputCls =
+  "w-full rounded-xl border border-protein-border bg-white px-3.5 py-2.5 text-sm text-protein-dark outline-none transition placeholder:text-protein-muted/60 focus:border-protein-green focus:ring-2 focus:ring-protein-green/15";
+
+function Section({ step, title, icon: Icon, children, done }) {
+  return (
+    <section className="rounded-3xl border border-protein-border bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-4 flex items-center gap-3">
+        <span className={`grid h-8 w-8 place-items-center rounded-full text-sm font-extrabold ${done ? "bg-theme-sparkle text-white" : "bg-protein-soft text-protein-green"}`}>
+          {done ? <CheckCircle2 size={18} /> : step}
+        </span>
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-protein-dark">
+          <Icon size={19} className="text-protein-green" />
+          {title}
+        </h2>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const Label = ({ children, htmlFor }) => (
+  <label htmlFor={htmlFor} className="mb-1 block text-xs font-semibold text-protein-muted">
+    {children}
+  </label>
+);
+
+export default function KitCheckout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, profile, privateInfo, showToast } = useProteinClubAuth();
+  const offer = familyKitOffer;
+
+  const [qty, setQty] = useState(1);
+  const [contact, setContact] = useState({ name: "", phone: "", email: "" });
+  const [addresses, setAddresses] = useState([]);
+  const [selectedId, setSelectedId] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState(emptyAddress);
+  const [saveForLater, setSaveForLater] = useState(true);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const price = useMemo(() => priceKitOrder(offer, qty), [offer, qty]);
+
+  // Prefill contact details from the signed-in member.
+  useEffect(() => {
+    if (!user) return;
+    const phone = (privateInfo?.mobile || user.phoneNumber || "").replace(/\D/g, "").slice(-10);
+    setContact({
+      name: privateInfo?.fullName || profile?.displayName || user.displayName || "",
+      phone,
+      email: privateInfo?.email || user.email || "",
+    });
+    fetchAddresses(user.uid).then((list) => {
+      setAddresses(list);
+      if (list.length) setSelectedId(list[0].id);
+      else setAdding(true);
+    });
+  }, [user, profile, privateInfo]);
+
+  const useMyDetails = () => setDraft((d) => ({ ...d, fullName: contact.name, phone: contact.phone }));
+  const setField = (key) => (e) => setDraft((d) => ({ ...d, [key]: e.target.value }));
+
+  const removeAddress = async (id) => {
+    await deleteAddress(user.uid, id);
+    const next = addresses.filter((a) => a.id !== id);
+    setAddresses(next);
+    if (selectedId === id) setSelectedId(next[0]?.id || "");
+    if (!next.length) setAdding(true);
+  };
+
+  const chosenAddress = adding ? draft : addresses.find((a) => a.id === selectedId);
+
+  const placeOrder = async () => {
+    setError("");
+    if (!user) return;
+    if (contact.name.trim().length < 2) return setError("Enter your name under Your details.");
+    if (!/^[6-9]\d{9}$/.test(contact.phone)) return setError("Enter a valid 10-digit mobile number under Your details.");
+    if (contact.email && !/^\S+@\S+\.\S+$/.test(contact.email)) return setError("Enter a valid email, or leave it empty.");
+    if (!chosenAddress) return setError("Add a delivery address.");
+    const addrError = validateAddress(chosenAddress);
+    if (addrError) return setError(addrError);
+
+    setBusy(true);
+    try {
+      if (adding && saveForLater) {
+        const saved = await saveAddress(user.uid, chosenAddress);
+        setAddresses((list) => [saved, ...list]);
+        setSelectedId(saved.id);
+        setAdding(false);
+      }
+      // The order is saved as "payment pending", then Razorpay opens. It is
+      // confirmed only when Razorpay reports the payment.
+      const order = await createKitOrder({ user, offer, quantity: qty, address: chosenAddress, contact });
+      await pay(order);
+    } catch (err) {
+      setError(err.message || "Could not place the order. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const { pay, paymentModal } = useKitPayment({
+    onPaid: async (order, payment) => {
+      try {
+        const paidOrder = await payKitOrder(order.id, user.uid, payment);
+        navigate(`${ORDERS_PATH}/${paidOrder.id}`, { state: { placed: true } });
+      } catch (err) {
+        showToast(err.message, "error");
+        navigate(`${ORDERS_PATH}/${order.id}`);
+      }
+    },
+    onDismiss: (order) => {
+      showToast("Payment not completed. You can pay from your order page.", "info");
+      navigate(`${ORDERS_PATH}/${order.id}`);
+    },
+    onError: (err) => setError(err.message),
+  });
+
+  return (
+    <div className="min-h-screen bg-protein-surface">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
+        <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-protein-muted sm:text-sm">
+          <Link to="/protein-club" className="text-protein-green hover:underline">Protein Club</Link>
+          <ChevronRight size={14} />
+          <Link to={FAMILY_GAME_PATH} className="text-protein-green hover:underline">Family Game</Link>
+          <ChevronRight size={14} />
+          <span className="font-semibold text-protein-dark">Checkout</span>
+        </nav>
+
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-protein-dark sm:text-3xl">Checkout</h1>
+            <p className="text-sm text-protein-muted">Family Health &amp; Happiness Kit, delivered to your door.</p>
+          </div>
+          <Link to={FAMILY_GAME_PATH} className="inline-flex items-center gap-1.5 text-sm font-bold text-protein-green hover:underline">
+            <ArrowLeft size={16} /> Back to Family Game
+          </Link>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          <div className="space-y-5">
+            {!user ? (
+              <section className="rounded-3xl border border-protein-border bg-white p-6 text-center shadow-sm">
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-protein-soft text-protein-green"><LogIn size={26} /></span>
+                <h2 className="mt-3 text-xl font-semibold text-protein-dark">Sign in to place your order</h2>
+                <p className="mx-auto mt-1 max-w-md text-sm text-protein-muted">
+                  We use your Protein Club account for order updates, tracking and to link the kit to your family game.
+                </p>
+                <Link
+                  to="/protein-club/login"
+                  state={{ from: { pathname: KIT_CHECKOUT_PATH } }}
+                  className="ep-btn ep-btn-primary mt-4"
+                >
+                  <LogIn size={17} /> Sign in / Join free
+                </Link>
+                <p className="mt-2 text-xs text-protein-muted">You'll come back to this page after signing in.</p>
+              </section>
+            ) : (
+              <>
+                <Section step={1} title="Your details" icon={User} done={contact.name && /^[6-9]\d{9}$/.test(contact.phone)}>
+                  <p className="-mt-2 mb-4 text-xs text-protein-muted">From your Protein Club profile. Order updates go to this number{contact.email ? " and email" : ""}.</p>
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <div>
+                      <Label htmlFor="c-name">Full name</Label>
+                      <input id="c-name" className={inputCls} value={contact.name} maxLength={80} onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))} />
+                    </div>
+                    <div>
+                      <Label htmlFor="c-phone">Mobile number</Label>
+                      <div className="flex">
+                        <span className="rounded-l-xl border border-r-0 border-protein-border bg-protein-soft px-3 py-2.5 text-sm font-bold text-protein-dark">+91</span>
+                        <input id="c-phone" inputMode="numeric" className={`${inputCls} rounded-l-none`} value={contact.phone} maxLength={10} onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value.replace(/\D/g, "") }))} />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="c-email">Email (optional)</Label>
+                      <input id="c-email" type="email" className={inputCls} value={contact.email} maxLength={160} onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))} />
+                    </div>
+                  </div>
+                </Section>
+
+                <Section step={2} title="Delivery address" icon={MapPin} done={!adding && Boolean(selectedId)}>
+                  {addresses.length > 0 && (
+                    <div className="space-y-2.5">
+                      {addresses.map((a) => {
+                        const active = !adding && selectedId === a.id;
+                        const TypeIcon = a.type === "work" ? Briefcase : Home;
+                        return (
+                          <label key={a.id} className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition ${active ? "border-protein-green bg-protein-soft/60 ring-1 ring-protein-green" : "border-protein-border hover:border-protein-green/50"}`}>
+                            <input type="radio" name="address" className="mt-1 h-4 w-4 accent-theme-primary" checked={active} onChange={() => { setSelectedId(a.id); setAdding(false); }} />
+                            <span className="min-w-0 flex-1 text-sm">
+                              <span className="flex items-center gap-2 font-bold text-protein-dark">
+                                {a.fullName}
+                                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-bold uppercase text-protein-muted ring-1 ring-protein-border"><TypeIcon size={11} />{a.type}</span>
+                              </span>
+                              <span className="mt-0.5 block text-protein-muted">
+                                {a.line1}, {a.line2}{a.landmark ? `, near ${a.landmark}` : ""}, {a.city}, {a.state} {a.pincode}
+                              </span>
+                              <span className="block text-protein-muted">+91 {a.phone}</span>
+                            </span>
+                            <button type="button" aria-label="Delete address" onClick={(e) => { e.preventDefault(); removeAddress(a.id); }} className="h-8 w-8 shrink-0 rounded-lg text-protein-muted hover:bg-red-50 hover:text-red-600">
+                              <Trash2 size={16} className="mx-auto" />
+                            </button>
+                          </label>
+                        );
+                      })}
+                      {!adding && (
+                        <button type="button" onClick={() => { setAdding(true); setDraft(emptyAddress); }} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-protein-green/50 py-3 text-sm font-bold text-protein-green hover:bg-protein-soft">
+                          <Plus size={16} /> Add a new address
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {adding && (
+                    <div className={addresses.length ? "mt-4 rounded-2xl border border-protein-border p-4" : ""}>
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-bold text-protein-dark">New address</p>
+                        <div className="flex gap-3">
+                          <button type="button" onClick={useMyDetails} className="text-xs font-bold text-protein-green hover:underline">Use my name &amp; number</button>
+                          {addresses.length > 0 && <button type="button" onClick={() => setAdding(false)} className="text-xs font-bold text-protein-muted hover:underline">Cancel</button>}
+                        </div>
+                      </div>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div><Label htmlFor="a-name">Receiver's full name</Label><input id="a-name" className={inputCls} value={draft.fullName} maxLength={80} onChange={setField("fullName")} /></div>
+                        <div><Label htmlFor="a-phone">Mobile number</Label><input id="a-phone" inputMode="numeric" className={inputCls} value={draft.phone} maxLength={10} onChange={(e) => setDraft((d) => ({ ...d, phone: e.target.value.replace(/\D/g, "") }))} placeholder="10-digit number" /></div>
+                        <div className="sm:col-span-2"><Label htmlFor="a-l1">Flat / house no., building</Label><input id="a-l1" className={inputCls} value={draft.line1} maxLength={120} onChange={setField("line1")} placeholder="Flat 302, Sai Residency" /></div>
+                        <div className="sm:col-span-2"><Label htmlFor="a-l2">Street, area, locality</Label><input id="a-l2" className={inputCls} value={draft.line2} maxLength={120} onChange={setField("line2")} placeholder="MVP Colony, Sector 4" /></div>
+                        <div><Label htmlFor="a-lm">Landmark (optional)</Label><input id="a-lm" className={inputCls} value={draft.landmark} maxLength={80} onChange={setField("landmark")} /></div>
+                        <div><Label htmlFor="a-pin">PIN code</Label><input id="a-pin" inputMode="numeric" className={inputCls} value={draft.pincode} maxLength={6} onChange={(e) => setDraft((d) => ({ ...d, pincode: e.target.value.replace(/\D/g, "") }))} /></div>
+                        <div><Label htmlFor="a-city">City</Label><input id="a-city" className={inputCls} value={draft.city} maxLength={60} onChange={setField("city")} /></div>
+                        <div>
+                          <Label htmlFor="a-state">State</Label>
+                          <select id="a-state" className={inputCls} value={draft.state} onChange={setField("state")}>
+                            <option value="">Choose state</option>
+                            {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
+                          </select>
+                        </div>
+                      </div>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex gap-2">
+                          {[["home", "Home", Home], ["work", "Work", Briefcase]].map(([v, l, I]) => (
+                            <button key={v} type="button" onClick={() => setDraft((d) => ({ ...d, type: v }))} className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-bold ${draft.type === v ? "border-protein-green bg-protein-green text-white" : "border-protein-border text-protein-muted"}`}>
+                              <I size={13} />{l}
+                            </button>
+                          ))}
+                        </div>
+                        <label className="flex items-center gap-2 text-sm text-protein-dark">
+                          <input type="checkbox" className="h-4 w-4 accent-theme-primary" checked={saveForLater} onChange={(e) => setSaveForLater(e.target.checked)} />
+                          Save this address for next time
+                        </label>
+                      </div>
+                    </div>
+                  )}
+                </Section>
+
+              </>
+            )}
+          </div>
+
+          {/* Order summary */}
+          <aside className="h-fit space-y-4 lg:sticky lg:top-24">
+            <div className="overflow-hidden rounded-3xl border border-protein-border bg-white shadow-sm">
+              <div className="flex gap-3 border-b border-protein-border p-4">
+                <img src={familyGameImages.familyKitPreview} alt="" className="h-20 w-24 shrink-0 rounded-xl object-cover" />
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold leading-snug text-protein-dark">EatProtein Family Health &amp; Happiness Kit</p>
+                  <p className="mt-0.5 text-xs text-protein-muted">{money(offer.currency, offer.price)} each</p>
+                  <div className="mt-2 inline-flex items-center rounded-xl border border-protein-border">
+                    <button type="button" aria-label="Fewer kits" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)} className="grid h-8 w-8 place-items-center text-protein-dark disabled:opacity-40"><Minus size={14} /></button>
+                    <span className="w-8 text-center text-sm font-extrabold" aria-live="polite">{qty}</span>
+                    <button type="button" aria-label="More kits" disabled={qty >= MAX_KIT_QTY} onClick={() => setQty((q) => q + 1)} className="grid h-8 w-8 place-items-center text-protein-dark disabled:opacity-40"><Plus size={14} /></button>
+                  </div>
+                </div>
+              </div>
+              <ul className="space-y-1 border-b border-protein-border p-4">
+                {kitItems.map((k) => (
+                  <li key={k.title} className="flex items-start gap-2 text-xs text-protein-muted"><CheckCircle2 size={14} className="mt-px shrink-0 text-theme-sparkle" />{k.title}</li>
+                ))}
+              </ul>
+              <dl className="space-y-2 p-4 text-sm">
+                <div className="flex justify-between"><dt className="text-protein-muted">MRP ({price.quantity} kit{price.quantity > 1 ? "s" : ""})</dt><dd className="text-protein-muted line-through">{money(offer.currency, price.mrpTotal)}</dd></div>
+                {price.discount > 0 && <div className="flex justify-between"><dt className="text-protein-muted">Discount</dt><dd className="font-bold text-theme-primary">−{money(offer.currency, price.discount)}</dd></div>}
+                <div className="flex justify-between"><dt className="text-protein-muted">Delivery</dt><dd className="font-bold text-theme-primary">{price.delivery ? money(offer.currency, price.delivery) : "Free"}</dd></div>
+                <div className="flex justify-between border-t border-dashed border-protein-border pt-3 text-base"><dt className="font-extrabold text-protein-dark">Total</dt><dd className="font-extrabold text-protein-dark">{money(offer.currency, price.total)}</dd></div>
+                <p className="text-xs text-protein-muted">Inclusive of all taxes</p>
+              </dl>
+              <div className="px-4 pb-4">
+                {error && <p role="alert" className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
+                {user ? (
+                  <button type="button" onClick={placeOrder} disabled={busy} className="ep-btn ep-btn-primary w-full">
+                    {busy ? <Loader2 size={18} className="animate-spin" /> : <ShoppingBag size={18} />}
+                    {`Place order & pay ${money(offer.currency, price.total)}`}
+                  </button>
+                ) : (
+                  <Link to="/protein-club/login" state={{ from: { pathname: location.pathname } }} className="ep-btn ep-btn-primary w-full">
+                    <LogIn size={18} /> Sign in to continue
+                  </Link>
+                )}
+                {user && (
+                  <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-snug text-protein-muted">
+                    <ShieldCheck size={13} className="mt-px shrink-0 text-protein-green" />
+                    Pay securely with Razorpay: UPI, cards, net banking or wallets. EatProtein never sees your card or bank details.
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-2xl bg-white p-4 text-xs text-protein-muted ring-1 ring-protein-border">
+              <Truck size={18} className="shrink-0 text-protein-green" />
+              <span>Delivered in 3–5 working days. Track it any time under <b className="text-protein-dark">Order History</b> in your Protein Club. Scan the QR code inside the box to start the family game.</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      {paymentModal}
+    </div>
+  );
+}
