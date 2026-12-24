@@ -308,12 +308,12 @@ function ProteinLeaderApplication() {
       {/* Breadcrumb */}
       <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-600">
-          <Link to="/" className="text-theme-primary hover:text-theme-primary-deep">
+          <Link to="/" className="tap-target text-theme-primary hover:text-theme-primary-deep">
             <Home size={18} />
           </Link>
           <span className="text-gray-400">|</span>
 
-          <Link to="/protein-club" className="hover:text-theme-primary">
+          <Link to="/protein-club" className="tap-target hover:text-theme-primary">
             Protein Club
           </Link>
 

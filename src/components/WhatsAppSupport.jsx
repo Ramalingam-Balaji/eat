@@ -176,7 +176,7 @@ export default function WhatsAppSupport({ isLoading = false }) {
         aria-label="Contact EatProtein on WhatsApp"
         className="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition-all duration-300 hover:scale-110 hover:bg-[#1ebe5d]"
       >
-        <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-25" />
+        <span className="absolute inset-0 ep-pulse rounded-full bg-[#25D366]" />
 
         <FaWhatsapp size={32} className="relative z-10" />
       </a>

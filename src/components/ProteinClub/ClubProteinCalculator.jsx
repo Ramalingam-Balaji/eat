@@ -105,7 +105,7 @@ function UnitToggle({ options, value, onChange }) {
           key={unit}
           type="button"
           onClick={() => onChange(unit)}
-          className={`rounded-full px-2 py-0.5 text-xs font-bold uppercase transition ${
+          className={`tap-target rounded-full px-2 py-0.5 text-xs font-bold uppercase transition ${
             value === unit
               ? "bg-theme-primary text-white shadow-sm"
               : "text-theme-ink-muted hover:text-theme-primary"
@@ -293,7 +293,7 @@ export default function ClubProteinCalculator() {
         <p className="text-xs font-bold uppercase tracking-wider text-theme-ink-muted">
           Who is this for?
         </p>
-        <div className="mt-2 grid grid-cols-5 gap-1.5">
+        <div className="mt-2 grid grid-cols-3 gap-1.5 min-[440px]:grid-cols-5">
           {PROFILES.map(({ id, short, Icon }) => {
             const active = profile === id;
             return (
@@ -337,7 +337,7 @@ export default function ClubProteinCalculator() {
                 type="button"
                 onClick={() => stepAge(-1)}
                 aria-label="Decrease age"
-                className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-theme-surface-alt text-theme-primary transition hover:bg-theme-primary hover:text-white"
+                className="tap-target grid h-7 w-7 shrink-0 place-items-center rounded-full bg-theme-surface-alt text-theme-primary transition hover:bg-theme-primary hover:text-white"
               >
                 <Minus size={14} />
               </button>
@@ -359,7 +359,7 @@ export default function ClubProteinCalculator() {
                 type="button"
                 onClick={() => stepAge(1)}
                 aria-label="Increase age"
-                className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-theme-surface-alt text-theme-primary transition hover:bg-theme-primary hover:text-white"
+                className="tap-target grid h-7 w-7 shrink-0 place-items-center rounded-full bg-theme-surface-alt text-theme-primary transition hover:bg-theme-primary hover:text-white"
               >
                 <Plus size={14} />
               </button>

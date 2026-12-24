@@ -284,7 +284,7 @@ export default function ProteinChallenge() {
                 key={ch.id}
                 type="button"
                 onClick={() => setActiveChallengeId(ch.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                className={`tap-target rounded-full px-4 py-1.5 text-xs font-bold transition ${
                   ch.id === activeChallenge.id
                     ? "bg-protein-dark text-white shadow-sm"
                     : "border border-gray-200 bg-white text-gray-700 hover:border-theme-border-strong"
@@ -572,7 +572,7 @@ export default function ProteinChallenge() {
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => toggleChecklist(idx)}
-                            className="h-4 w-4 accent-theme-primary"
+                            className="h-4 w-4 shrink-0 accent-theme-primary"
                           />
                           <span className={isChecked ? "font-semibold" : ""}>{item}</span>
                         </label>
@@ -687,7 +687,7 @@ export default function ProteinChallenge() {
               type="checkbox"
               checked={isChecked}
               onChange={() => toggleChecklist(idx)}
-              className="h-4 w-4 accent-theme-primary"
+              className="h-4 w-4 shrink-0 accent-theme-primary"
             />
 
             <span className={isChecked ? "font-semibold" : ""}>
@@ -779,7 +779,7 @@ export default function ProteinChallenge() {
                 </h3>
                 <Link
                   to="/protein-club/leaderboard"
-                  className="text-xs font-bold text-protein-green hover:underline"
+                  className="tap-target text-xs font-bold text-protein-green hover:underline"
                 >
                   View Full →
                 </Link>

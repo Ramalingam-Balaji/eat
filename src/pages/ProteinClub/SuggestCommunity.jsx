@@ -192,7 +192,7 @@ function SuggestCommunity() {
         <nav className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-sm">
           <Link
             to="/"
-            className="inline-flex items-center gap-1 text-theme-primary hover:text-theme-primary-deep"
+            className="tap-target inline-flex items-center gap-1 text-theme-primary hover:text-theme-primary-deep"
           >
             <Home size={17} />
           </Link>
@@ -201,7 +201,7 @@ function SuggestCommunity() {
 
           <Link
             to="/protein-club"
-            className="text-theme-primary hover:text-theme-primary-deep"
+            className="tap-target text-theme-primary hover:text-theme-primary-deep"
           >
             Protein Club
           </Link>

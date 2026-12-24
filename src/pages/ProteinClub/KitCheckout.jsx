@@ -137,9 +137,9 @@ export default function KitCheckout() {
     <div className="min-h-screen bg-protein-surface">
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
         <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-protein-muted sm:text-sm">
-          <Link to="/protein-club" className="text-protein-green hover:underline">Protein Club</Link>
+          <Link to="/protein-club" className="tap-target text-protein-green hover:underline">Protein Club</Link>
           <ChevronRight size={14} />
-          <Link to={FAMILY_GAME_PATH} className="text-protein-green hover:underline">Family Game</Link>
+          <Link to={FAMILY_GAME_PATH} className="tap-target text-protein-green hover:underline">Family Game</Link>
           <ChevronRight size={14} />
           <span className="font-semibold text-protein-dark">Checkout</span>
         </nav>
@@ -149,7 +149,7 @@ export default function KitCheckout() {
             <h1 className="text-2xl font-bold text-protein-dark sm:text-3xl">Checkout</h1>
             <p className="text-sm text-protein-muted">Family Health &amp; Happiness Kit, delivered to your door.</p>
           </div>
-          <Link to={FAMILY_GAME_PATH} className="inline-flex items-center gap-1.5 text-sm font-bold text-protein-green hover:underline">
+          <Link to={FAMILY_GAME_PATH} className="tap-target inline-flex items-center gap-1.5 text-sm font-bold text-protein-green hover:underline">
             <ArrowLeft size={16} /> Back to Family Game
           </Link>
         </div>
@@ -233,7 +233,7 @@ export default function KitCheckout() {
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <p className="text-sm font-bold text-protein-dark">New address</p>
                         <div className="flex gap-3">
-                          <button type="button" onClick={useMyDetails} className="text-xs font-bold text-protein-green hover:underline">Use my name &amp; number</button>
+                          <button type="button" onClick={useMyDetails} className="tap-target text-xs font-bold text-protein-green hover:underline">Use my name &amp; number</button>
                           {addresses.length > 0 && <button type="button" onClick={() => setAdding(false)} className="text-xs font-bold text-protein-muted hover:underline">Cancel</button>}
                         </div>
                       </div>
@@ -262,7 +262,7 @@ export default function KitCheckout() {
                           ))}
                         </div>
                         <label className="flex items-center gap-2 text-sm text-protein-dark">
-                          <input type="checkbox" className="h-4 w-4 accent-theme-primary" checked={saveForLater} onChange={(e) => setSaveForLater(e.target.checked)} />
+                          <input type="checkbox" className="h-4 w-4 shrink-0 accent-theme-primary" checked={saveForLater} onChange={(e) => setSaveForLater(e.target.checked)} />
                           Save this address for next time
                         </label>
                       </div>

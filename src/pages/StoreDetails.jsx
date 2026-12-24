@@ -2437,7 +2437,7 @@ function StoreDetails() {
       <div className="mx-auto max-w-[1200px] space-y-6 px-3 py-4 sm:space-y-8 sm:px-6 sm:py-6 lg:px-8">
         <Link
           to="/food-stores"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-theme-primary transition hover:text-theme-primary-hover"
+          className="tap-target inline-flex items-center gap-2 text-sm font-semibold text-theme-primary transition hover:text-theme-primary-hover"
         >
           <ArrowLeft size={18} />
           Back to stores

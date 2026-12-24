@@ -258,7 +258,7 @@ const policyLinks = [
 ];
 
 const footerLinkClass =
-  "text-left text-sm font-semibold text-white transition-colors hover:text-theme-sparkle";
+  "tap-target text-left text-sm font-semibold text-white transition-colors hover:text-theme-sparkle";
 
 const scrollToTopInstant = () => window.scrollTo({ top: 0, behavior: "instant" });
 
@@ -495,7 +495,7 @@ export default function Footer() {
               behavior: "smooth",
             })
           }
-          className="flex items-center gap-1 transition-colors hover:text-theme-footer-text/75"
+          className="tap-target flex items-center gap-1 transition-colors hover:text-theme-footer-text/75"
         >
           Back to top <ArrowUp size={12} />
         </button>

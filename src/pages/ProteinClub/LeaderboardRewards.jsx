@@ -299,10 +299,10 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
 
                 {/* Standings Table */}
                 <div className="overflow-hidden rounded-xl border border-gray-100">
-                  <div className="grid grid-cols-[52px_1.4fr_0.9fr_100px] bg-protein-surface px-4 py-2.5 text-xs font-extrabold text-gray-600">
+                  <div className="grid grid-cols-[36px_minmax(0,1fr)_auto] gap-x-2 sm:grid-cols-[52px_1.4fr_0.9fr_100px] sm:gap-x-0 bg-protein-surface px-3 py-2.5 sm:px-4 text-xs font-extrabold text-gray-600">
                     <span>Rank</span>
                     <span>Member</span>
-                    <span>Streak / Badge</span>
+                    <span className="hidden sm:block">Streak / Badge</span>
                     <span className="text-right">Points</span>
                   </div>
 
@@ -315,7 +315,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                       {mergedLeaderboard.map((member, index) => (
                         <div
                           key={member.uid}
-                          className={`grid grid-cols-[52px_1.4fr_0.9fr_100px] items-center px-4 py-3 text-sm ${
+                          className={`grid grid-cols-[36px_minmax(0,1fr)_auto] gap-x-2 sm:grid-cols-[52px_1.4fr_0.9fr_100px] sm:gap-x-0 items-center px-3 py-3 text-sm sm:px-4 ${
                             member.isCurrentUser ? "bg-protein-soft font-bold" : "bg-white hover:bg-gray-50"
                           }`}
                         >
@@ -334,8 +334,12 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                             <p className="truncate text-xs text-gray-500">
                               {member.location || "India"}
                             </p>
+                            <p className="mt-0.5 inline-flex max-w-full items-center gap-1 text-xs font-semibold text-gray-700 tabular-nums sm:hidden">
+                              <Flame size={13} className="shrink-0 text-theme-accent" />
+                              <span className="truncate">{member.streak || 0}d • {member.rankBadge || "Member"}</span>
+                            </p>
                           </div>
-                          <div className="min-w-0 pr-2">
+                          <div className="hidden min-w-0 pr-2 sm:block">
                             <p className="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 tabular-nums">
                               <Flame size={13} className="text-theme-accent" />
                               {member.streak || 0}d • {member.rankBadge || "Member"}

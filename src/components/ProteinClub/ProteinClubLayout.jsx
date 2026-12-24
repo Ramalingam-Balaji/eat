@@ -147,7 +147,7 @@ export default function ProteinClubLayout({
             <button
               type="button"
               onClick={() => setMobileSidebarOpen((v) => !v)}
-              className="inline-flex items-center gap-2 text-sm font-bold text-protein-dark"
+              className="tap-target inline-flex items-center gap-2 text-sm font-bold text-protein-dark"
             >
               {mobileSidebarOpen ? <X size={18} /> : <Menu size={18} />}
               <span>Protein Club Menu</span>
@@ -160,7 +160,7 @@ export default function ProteinClubLayout({
               ) : (
                 <Link
                   to="/protein-club/register"
-                  className="rounded-[14px] bg-protein-green px-3 py-1 text-xs font-bold text-white"
+                  className="tap-target rounded-[14px] bg-protein-green px-3 py-1 text-xs font-bold text-white"
                 >
                   Join Free
                 </Link>
@@ -216,14 +216,14 @@ export default function ProteinClubLayout({
               aria-label="Breadcrumb"
               className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-protein-muted sm:text-sm"
             >
-              <Link to="/protein-club" className="text-protein-green hover:underline">
+              <Link to="/protein-club" className="tap-target text-protein-green hover:underline">
                 Protein Club
               </Link>
               {breadcrumbs.map((crumb, idx) => (
                 <React.Fragment key={crumb.label + idx}>
                   <ChevronRight size={14} className="text-protein-muted/60" />
                   {crumb.to ? (
-                    <Link to={crumb.to} className="text-protein-green hover:underline">
+                    <Link to={crumb.to} className="tap-target text-protein-green hover:underline">
                       {crumb.label}
                     </Link>
                   ) : (

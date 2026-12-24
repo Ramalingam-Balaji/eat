@@ -925,7 +925,7 @@ export default function Franchise() {
 
       {/* ========================= EARNINGS =========================== */}
       <section className="px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
-        <div className="relative mx-auto grid max-w-7xl gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary px-5 py-7 text-white shadow-soft sm:px-8 sm:py-9 lg:grid-cols-[1.25fr_1fr_1fr] lg:items-center lg:gap-x-8 lg:gap-y-6 lg:px-10 lg:py-10">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary px-5 py-7 text-white shadow-soft sm:px-8 sm:py-9 lg:grid-cols-[1.25fr_1fr_1fr] lg:items-center lg:gap-x-8 lg:gap-y-6 lg:px-10 lg:py-10">
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5" />
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/[0.04]" />
 
@@ -962,8 +962,8 @@ export default function Franchise() {
             <p className="text-sm font-semibold text-white/85 sm:text-base">
               Typical Earning Potential*
             </p>
-            <p className="mt-1 text-3xl font-extrabold leading-tight text-theme-accent-gold min-[400px]:text-4xl sm:text-5xl">
-              <span className="whitespace-nowrap">₹50,000 – ₹3,00,000</span>
+            <p className="mt-1 text-3xl font-extrabold leading-tight text-theme-accent-gold min-[480px]:text-4xl sm:text-5xl">
+              <span className="min-[400px]:whitespace-nowrap">₹50,000 – ₹3,00,000</span>
             </p>
             <p className="text-base font-semibold text-white/85 sm:text-lg">per month</p>
           </div>
@@ -1019,10 +1019,10 @@ export default function Franchise() {
 
       {/* =================== WHY PARTNER + FORM ======================= */}
       <section id="contact" className="px-4 pb-8 sm:px-6 sm:pb-4 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2 lg:gap-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
           {/* Why partner */}
           <div className="relative flex flex-col justify-center overflow-hidden rounded-3xl border border-theme-border bg-theme-surface-alt p-5 shadow-card sm:p-7">
-            <div className="grid items-center gap-5 sm:grid-cols-[1fr_250px] lg:grid-cols-[1fr_260px]">
+            <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-[1fr_250px] lg:grid-cols-[1fr_260px]">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight text-theme-ink sm:text-3xl">
                   Why Partner with <span className="text-theme-primary">EatProtein</span>?
@@ -1047,7 +1047,7 @@ export default function Franchise() {
                 src="/assets/eatprotein-app.webp"
                 alt="EatProtein app on a phone"
                 loading="lazy"
-                className="mx-auto h-[400px]  max-w-[350px] rotate-3 drop-shadow-xl sm:max-w-[380px]"
+                className="mx-auto h-auto max-h-[400px] w-auto max-w-[min(100%,350px)] rotate-3 drop-shadow-xl sm:max-w-[380px]"
               />
             </div>
           </div>

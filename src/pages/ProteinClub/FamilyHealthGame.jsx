@@ -81,11 +81,11 @@ export default function FamilyHealthGame() {
       <section className="relative overflow-hidden bg-theme-surface">
         <div className="mx-auto max-w-[1440px] px-4 pb-6 pt-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-gray-700">
-            <Link to="/" aria-label="Home" className="text-protein-green hover:text-protein-dark">
+            <Link to="/" aria-label="Home" className="tap-target text-protein-green hover:text-protein-dark">
               <Home size={17} />
             </Link>
             <ChevronRight size={14} className="text-gray-400" />
-            <Link to="/protein-club" className="hover:text-protein-green">
+            <Link to="/protein-club" className="tap-target hover:text-protein-green">
               Protein Club
             </Link>
             <ChevronRight size={14} className="text-gray-400" />

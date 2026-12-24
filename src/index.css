@@ -315,12 +315,28 @@ h3 {
   .ep-btn {
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-7 font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60;
     min-height: 54px;
+    max-width: 100%;
     font-size: 19px;
     line-height: 1.2;
   }
   .ep-btn-sm {
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-5 text-base font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60;
     min-height: 44px;
+    max-width: 100%;
+  }
+  /* Small phones (Mobile S/M): long button labels wrap onto two lines
+     instead of running off the screen. */
+  @media (max-width: 479px) {
+    .ep-btn,
+    .ep-btn-sm {
+      white-space: normal;
+      text-align: center;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+    .ep-btn {
+      font-size: 17px;
+    }
   }
   .ep-btn-primary {
     @apply bg-theme-accent text-white shadow-sm hover:bg-theme-accent-hover focus-visible:ring-theme-accent/30;
@@ -345,4 +361,113 @@ h3 {
   .ep-section {
     @apply py-5 sm:py-6 xl:py-6;
   }
+}
+
+/* =====================================================================
+   Responsive + touch usability (no visual change on desktop)
+   ===================================================================== */
+
+/* Never let the page scroll sideways on small screens. "clip" (not
+   "hidden") keeps sticky headers working. */
+html {
+  overflow-x: clip;
+}
+
+/* Long words, emails and links wrap instead of pushing the layout wider */
+p,
+li,
+dd,
+td,
+a,
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+}
+
+/* Faster taps on phones (no double-tap zoom delay on controls) */
+a,
+button,
+[role="button"],
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid rgb(var(--theme-primary));
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  /* Bigger invisible tap area for small links and buttons (.tap-target).
+     The element looks the same; only the touch area grows. */
+  .tap-target:not(.absolute):not(.fixed):not(.sticky) {
+    position: relative;
+  }
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+
+  /* Slider dots: tall invisible tap area (dots stay small and close) */
+  .tap-dot {
+    position: relative;
+  }
+  .tap-dot::after {
+    content: "";
+    position: absolute;
+    inset: -16px -4px;
+  }
+
+  /* Checkboxes and radio buttons that are easier to hit */
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+/* Phones: form fields at 16px so the browser does not zoom in when typing */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Respect "reduce motion" settings */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* WhatsApp button pulse that stays inside the screen edge
+   (Tailwind's animate-ping doubles the size and caused sideways scroll) */
+@keyframes epPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  80%,
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.ep-pulse {
+  animation: epPulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }

@@ -66,14 +66,14 @@ function CheckList({ items, textClass }) {
 
 function ContactCards({ items }) {
   return (
-    <div className="mt-2 grid gap-4 sm:grid-cols-2">
+    <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
       {items.map((item, idx) => {
         const ContactIcon = item.icon;
         const styles = colorStyles[COLOR_CYCLE[idx % COLOR_CYCLE.length]];
         return (
           <div
             key={item.label}
-            className="flex items-start gap-3 rounded-2xl border border-theme-border/60 bg-white p-4 shadow-sm"
+            className="flex min-w-0 items-start gap-3 rounded-2xl border border-theme-border/60 bg-white p-4 shadow-sm"
           >
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${styles.icon}`}
@@ -90,7 +90,7 @@ function ContactCards({ items }) {
                     <Link
                       key={link.value}
                       to={link.href}
-                      className="block break-words text-base font-medium leading-7 text-theme-ink hover:text-theme-primary"
+                      className="tap-target block break-words text-base font-medium leading-7 text-theme-ink hover:text-theme-primary [overflow-wrap:anywhere]"
                     >
                       {link.value}
                     </Link>
@@ -99,7 +99,7 @@ function ContactCards({ items }) {
                       key={link.value}
                       href={link.href}
                       {...linkProps(link.href)}
-                      className="block break-words text-base font-medium leading-7 text-theme-ink hover:text-theme-primary"
+                      className="tap-target block break-words text-base font-medium leading-7 text-theme-ink hover:text-theme-primary [overflow-wrap:anywhere]"
                     >
                       {link.value}
                     </a>
@@ -242,13 +242,13 @@ export default function PolicyPage({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                       <span
                         className={`inline-flex h-7 items-center rounded-full border px-2.5 text-xs font-bold ${styles.badge}`}
                       >
                         {section.number}
                       </span>
-                      <h2 className="text-3xl font-semibold leading-tight tracking-tight text-theme-ink sm:text-3xl">
+                      <h2 className="min-w-0 text-2xl font-semibold leading-tight tracking-tight text-theme-ink [hyphens:auto] sm:text-3xl">
                         {section.title}
                       </h2>
                     </div>
@@ -257,7 +257,7 @@ export default function PolicyPage({
                       <Paragraphs items={section.paragraphs} />
 
                       {section.details && (
-                        <dl className="grid gap-3 rounded-2xl border border-theme-border/60 bg-theme-surface/70 p-4 shadow-sm sm:grid-cols-2 sm:p-5">
+                        <dl className="grid grid-cols-1 gap-3 rounded-2xl border border-theme-border/60 bg-theme-surface/70 p-4 shadow-sm sm:grid-cols-2 sm:p-5">
                           {section.details.map((item) => (
                             <div key={item.label}>
                               <dt className="text-xs font-bold uppercase tracking-[0.14em] text-theme-primary">
@@ -268,7 +268,7 @@ export default function PolicyPage({
                                   <a
                                     href={item.href}
                                     {...linkProps(item.href)}
-                                    className="break-words hover:text-theme-primary"
+                                    className="tap-target break-words hover:text-theme-primary [overflow-wrap:anywhere]"
                                   >
                                     {item.value}
                                   </a>

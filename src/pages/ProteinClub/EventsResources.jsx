@@ -177,7 +177,7 @@ export default function EventsResources({ mode = "events" }) {
                   key={type}
                   type="button"
                   onClick={() => setEventTypeFilter(type)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                  className={`tap-target rounded-full px-4 py-1.5 text-xs font-bold transition ${
                     eventTypeFilter === type
                       ? "bg-protein-dark text-white"
                       : "border border-gray-200 bg-white text-gray-700 hover:border-theme-border-strong"

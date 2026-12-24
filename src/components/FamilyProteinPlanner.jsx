@@ -26,7 +26,7 @@ const STORE_BUTTONS = [
 export default function FamilyProteinPlanner() {
   return (
     <section className="bg-white ep-section px-5 sm:px-8 xl:px-0">
-      <div className="relative mx-auto w-full max-w-[1300px] overflow-hidden rounded-3xl border border-theme-border/80 bg-theme-surface p-5 shadow-lg shadow-theme-primary/5 sm:p-8 lg:p-10">
+      <div className="relative mx-auto w-full max-w-[1300px] overflow-hidden rounded-3xl border border-theme-border/80 bg-theme-surface p-5 shadow-lg shadow-theme-primary/5 max-[400px]:p-4 sm:p-8 lg:p-10">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-stretch lg:gap-8">
           {/* LEFT CONTENT */}
           <div className="min-w-0">
@@ -46,7 +46,7 @@ export default function FamilyProteinPlanner() {
               whole family.
             </p>
 
-            <div className="mt-6 grid max-w-[480px] grid-cols-4 gap-2">
+            <div className="mt-6 grid max-w-[480px] grid-cols-2 gap-x-2 gap-y-4 [hyphens:auto] min-[400px]:grid-cols-4">
               {FEATURES.map(({ Icon, title, subtitle }) => (
                 <div key={title} className="min-w-0 text-center">
                   <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border border-theme-border bg-white text-theme-primary shadow-sm sm:h-12 sm:w-12">
@@ -55,7 +55,7 @@ export default function FamilyProteinPlanner() {
                   <p className="mt-2 text-xs font-bold leading-4 text-theme-ink sm:text-xs">
                     {title}
                   </p>
-                  <p className="text-xs font-medium leading-4 text-theme-ink-muted sm:text-xs">
+                  <p className="text-xs font-medium leading-4 text-theme-ink-muted max-[400px]:tracking-tight sm:text-xs">
                     {subtitle}
                   </p>
                 </div>
@@ -108,7 +108,7 @@ export default function FamilyProteinPlanner() {
                   </div>
 
                   {/* Store buttons, sized to share the card's width */}
-                  <div className="relative mt-3 grid grid-cols-2 gap-2.5">
+                  <div className="relative mt-3 grid grid-cols-1 gap-2.5 min-[400px]:grid-cols-2">
                     {STORE_BUTTONS.map(({ href, Icon, small, label }) => (
                       <a
                         key={label}

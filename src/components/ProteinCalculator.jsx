@@ -1081,7 +1081,7 @@ export default function BMISection({ showToast }) {
   };
 
   const unitButtonClass = (selected) =>
-    `flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+    `tap-target flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
       selected
         ? "bg-white text-theme-primary shadow-sm"
         : "text-theme-ink-muted hover:text-theme-primary"
@@ -1126,7 +1126,7 @@ export default function BMISection({ showToast }) {
               guidelines.
             </p>
 
-            <div className="mt-5 grid grid-cols-4 gap-1 sm:mt-6 sm:gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-x-1 gap-y-4 [hyphens:auto] min-[400px]:grid-cols-4 sm:mt-6 sm:gap-2">
               {BENEFITS.map(({ Icon, title, subtitle }) => (
                 <div key={title} className="min-w-0 text-center">
                   <div className="mx-auto grid h-9 w-9 place-items-center rounded-full border border-theme-border bg-white text-theme-primary shadow-sm sm:h-11 sm:w-11">
@@ -1162,7 +1162,7 @@ export default function BMISection({ showToast }) {
           {/* CALCULATOR CARD */}
           <div className="mx-auto flex w-full max-w-[500px] min-w-0 flex-col rounded-2xl border border-theme-border/70 bg-white p-3 shadow-lg sm:p-4">
             {/* PROFILE TABS */}
-            <div className="flex items-start justify-center gap-1.5 pb-2 sm:gap-3">
+            <div className="flex flex-wrap items-start justify-center gap-x-1.5 gap-y-3 pb-2 min-[440px]:flex-nowrap sm:gap-3">
               {PROFILES.map((item) => {
                 const Icon = PROFILE_ICONS[item];
                 const selected = profile === item;
@@ -1174,7 +1174,7 @@ export default function BMISection({ showToast }) {
                     onClick={() => handleProfileChange(item)}
                     aria-label={item}
                     aria-pressed={selected}
-                    className="group flex min-w-0 flex-1 flex-col items-center gap-1.5"
+                    className="group flex min-w-0 flex-1 basis-[30%] flex-col items-center gap-1.5 min-[440px]:basis-0"
                   >
                     <span
                       className={`grid h-10 w-10 place-items-center rounded-xl border transition-all duration-200 sm:h-12 sm:w-12 ${

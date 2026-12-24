@@ -661,7 +661,7 @@ export default function CommunityDetails() {
                         <button
                           type="button"
                           onClick={() => setShowPhotoPicker((v) => !v)}
-                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-protein-soft"
+                          className="tap-target inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-protein-soft"
                         >
                           <ImageIcon size={15} className="text-protein-green" />
                           Photo
@@ -669,7 +669,7 @@ export default function CommunityDetails() {
                         <button
                           type="button"
                           onClick={() => setShowPollBuilder((v) => !v)}
-                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-protein-soft"
+                          className="tap-target inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-protein-soft"
                         >
                           <BarChart3 size={15} className="text-indigo-600" />
                           Poll
@@ -708,7 +708,7 @@ export default function CommunityDetails() {
                     key={cat}
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
-                    className={`rounded-[14px] px-3 py-1.5 text-xs font-bold transition ${
+                    className={`tap-target rounded-[14px] px-3 py-1.5 text-xs font-bold transition ${
                       categoryFilter === cat
                         ? "bg-protein-green text-white"
                         : "bg-white text-gray-700 hover:bg-theme-surface-alt"
@@ -765,7 +765,7 @@ export default function CommunityDetails() {
                             onClick={() =>
                               setOpenMenuPostId(openMenuPostId === post.id ? null : post.id)
                             }
-                            className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
+                            className="tap-target rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
                           >
                             <MoreHorizontal size={18} />
                           </button>
@@ -859,7 +859,7 @@ export default function CommunityDetails() {
                           <button
                             type="button"
                             onClick={() => handleLike(post)}
-                            className={`inline-flex items-center gap-1.5 transition ${
+                            className={`tap-target inline-flex items-center gap-1.5 transition ${
                               isLiked ? "text-red-600" : "hover:text-protein-green"
                             }`}
                           >
@@ -873,7 +873,7 @@ export default function CommunityDetails() {
                           <button
                             type="button"
                             onClick={() => handleToggleComments(post)}
-                            className="inline-flex items-center gap-1.5 hover:text-protein-green"
+                            className="tap-target inline-flex items-center gap-1.5 hover:text-protein-green"
                           >
                             <MessageSquare size={16} />
                             <span className="tabular-nums">
@@ -884,7 +884,7 @@ export default function CommunityDetails() {
                           <button
                             type="button"
                             onClick={() => handleShare(post)}
-                            className="inline-flex items-center gap-1.5 hover:text-protein-green"
+                            className="tap-target inline-flex items-center gap-1.5 hover:text-protein-green"
                           >
                             <Share2 size={15} />
                             Share
@@ -893,7 +893,7 @@ export default function CommunityDetails() {
                           <button
                             type="button"
                             onClick={() => handleSavePost(post)}
-                            className={`inline-flex items-center gap-1.5 ${
+                            className={`tap-target inline-flex items-center gap-1.5 ${
                               isSaved ? "text-protein-green" : "hover:text-protein-green"
                             }`}
                           >
@@ -905,7 +905,7 @@ export default function CommunityDetails() {
                         <button
                           type="button"
                           onClick={() => setReportTarget(post)}
-                          className="inline-flex items-center gap-1 text-gray-500 hover:text-red-600"
+                          className="tap-target inline-flex items-center gap-1 text-gray-500 hover:text-red-600"
                         >
                           <Flag size={13} /> Report
                         </button>

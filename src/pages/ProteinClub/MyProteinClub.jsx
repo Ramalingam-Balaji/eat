@@ -396,7 +396,7 @@ export default function MyProteinClub() {
                 </h2>
                 <Link
                   to="/protein-club/challenges"
-                  className="text-xs font-bold text-protein-green hover:underline"
+                  className="tap-target text-xs font-bold text-protein-green hover:underline"
                 >
                   Open Challenge →
                 </Link>
@@ -483,7 +483,7 @@ export default function MyProteinClub() {
                 </h2>
                 <Link
                   to="/protein-club/communities"
-                  className="text-xs font-bold text-protein-green hover:underline"
+                  className="tap-target text-xs font-bold text-protein-green hover:underline"
                 >
                   Explore All →
                 </Link>
@@ -537,7 +537,7 @@ export default function MyProteinClub() {
                 </h2>
                 <Link
                   to="/protein-club/leaderboard"
-                  className="text-xs font-bold text-protein-green hover:underline"
+                  className="tap-target text-xs font-bold text-protein-green hover:underline"
                 >
                   Leaderboard →
                 </Link>

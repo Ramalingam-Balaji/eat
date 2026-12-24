@@ -174,7 +174,7 @@ export function DemoPaymentModal({ open, order, onSuccess, onDismiss }) {
           <div className="space-y-2">
             {DEMO_OPTIONS.map(({ id, label, hint, icon: Icon }) => (
               <label key={id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${option === id ? "border-protein-green bg-protein-soft/60" : "border-protein-border hover:border-protein-green/50"}`}>
-                <input type="radio" name="demo-pay" className="h-4 w-4 accent-theme-primary" checked={option === id} disabled={busy} onChange={() => setOption(id)} />
+                <input type="radio" name="demo-pay" className="h-4 w-4 shrink-0 accent-theme-primary" checked={option === id} disabled={busy} onChange={() => setOption(id)} />
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-protein-soft text-protein-green"><Icon size={18} /></span>
                 <span><span className="block text-sm font-bold text-protein-dark">{label}</span><span className="block text-xs text-protein-muted">{hint}</span></span>
               </label>

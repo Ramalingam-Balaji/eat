@@ -231,7 +231,7 @@ export default function ExploreCommunities() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveSegment(tab.id)}
-                className={`whitespace-nowrap rounded-[14px] px-3.5 py-1.5 text-xs font-bold transition sm:text-sm ${
+                className={`tap-target whitespace-nowrap rounded-[14px] px-3.5 py-1.5 text-xs font-bold transition sm:text-sm ${
                   activeSegment === tab.id
                     ? "bg-protein-green text-white shadow-sm"
                     : "text-gray-700 hover:text-protein-dark"

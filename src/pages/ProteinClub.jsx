@@ -822,8 +822,8 @@ export default function ProteinClub() {
     <div className="min-h-screen bg-white text-protein-text">
       {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden bg-theme-surface">
-        <div className="mx-auto grid max-w-[1440px] items-stretch gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-14">
-          <div className="flex flex-col justify-center lg:col-span-6">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-stretch gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-14">
+          <div className="flex min-w-0 flex-col justify-center lg:col-span-6">
             <span className="text-xs font-bold uppercase tracking-wider text-protein-green">
               EatProtein Protein Club · Free Member Community
             </span>
@@ -863,13 +863,13 @@ export default function ProteinClub() {
                 </p>
                 <p className="text-xs font-medium text-gray-600">Active Members</p>
               </div>
-              <div className="pl-4">
+              <div className="pl-4 max-[400px]:pl-2.5">
                 <p className="text-xl font-extrabold tabular-nums text-protein-dark sm:text-2xl">
                   9 Official
                 </p>
                 <p className="text-xs font-medium text-gray-600">Goal Communities</p>
               </div>
-              <div className="pl-4">
+              <div className="pl-4 max-[400px]:pl-2.5">
                 <p className="text-xl font-extrabold tabular-nums text-protein-dark sm:text-2xl">
                   21 Days
                 </p>
@@ -978,7 +978,7 @@ export default function ProteinClub() {
               </div>
               <Link
                 to="/protein-club/challenges"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-theme-accent hover:text-theme-accent-hover"
+                className="tap-target mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-theme-accent hover:text-theme-accent-hover"
               >
                 Join the 21-Day Challenge <ArrowRight size={15} />
               </Link>
@@ -1004,7 +1004,7 @@ export default function ProteinClub() {
               <p className="mt-2 text-base leading-relaxed text-gray-700">
                 A fun, 21-day family game to build healthy eating, daily habits, fitness and stronger family bonding.
               </p>
-              <div className="mt-3 grid grid-cols-4 gap-1.5">
+              <div className="mt-3 grid grid-cols-2 gap-x-1.5 gap-y-2 min-[400px]:grid-cols-4">
                 {familyGameHighlights.map(({ icon: Icon, label, sub }) => (
                   <div key={label + sub} className="flex items-start gap-1">
                     <Icon size={14} className="mt-0.5 shrink-0 text-protein-green" />
@@ -1061,7 +1061,7 @@ export default function ProteinClub() {
                 key={g.title}
                 onClick={() => setSelectedGoal(isSelected ? "" : g.title)}
                 aria-pressed={isSelected}
-                className={`group flex items-center gap-3 rounded-xl border bg-white px-3 py-2.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+                className={`group flex min-w-0 items-center gap-3 rounded-xl border bg-white px-3 py-2.5 text-left max-[400px]:gap-2 max-[400px]:px-2.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
                   isSelected
                     ? "border-protein-green ring-1 ring-protein-green"
                     : "border-theme-border hover:border-theme-border-strong"
@@ -1069,7 +1069,7 @@ export default function ProteinClub() {
               >
                 <span
                   aria-hidden="true"
-                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl transition ${
+                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl transition max-[400px]:h-10 max-[400px]:w-10 ${
                     isSelected
                       ? "bg-theme-primary text-white"
                       : "bg-theme-surface-alt text-theme-primary"
@@ -1077,7 +1077,7 @@ export default function ProteinClub() {
                 >
                   <g.icon size={24} strokeWidth={1.5} />
                 </span>
-                <span className="text-sm font-extrabold leading-tight text-protein-dark group-hover:text-protein-green">
+                <span className="min-w-0 text-sm font-extrabold leading-tight text-protein-dark [overflow-wrap:anywhere] group-hover:text-protein-green">
                   {g.lines[0]}
                   <br />
                   {g.lines[1]}
@@ -1113,7 +1113,7 @@ export default function ProteinClub() {
             )}
             <Link
               to="/protein-club/communities"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-protein-green hover:underline"
+              className="tap-target inline-flex items-center gap-1.5 text-sm font-bold text-protein-green hover:underline"
             >
               Explore All Communities <ArrowRight size={16} />
             </Link>
@@ -1190,7 +1190,7 @@ export default function ProteinClub() {
               </div>
               <Link
                 to="/protein-club/leaderboard"
-                className="text-xs font-bold text-protein-green hover:underline"
+                className="tap-target text-xs font-bold text-protein-green hover:underline"
               >
                 Full Leaderboard →
               </Link>
@@ -1241,7 +1241,7 @@ export default function ProteinClub() {
               </div>
               <Link
                 to="/protein-club/rewards"
-                className="text-xs font-bold text-protein-green hover:underline"
+                className="tap-target text-xs font-bold text-protein-green hover:underline"
               >
                 Redeem Coins →
               </Link>
@@ -1267,7 +1267,7 @@ export default function ProteinClub() {
                     </span>
                     <Link
                       to="/protein-club/rewards"
-                      className="text-protein-green hover:underline"
+                      className="tap-target text-protein-green hover:underline"
                     >
                       View Reward →
                     </Link>

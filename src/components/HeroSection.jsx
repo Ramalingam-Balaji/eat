@@ -172,7 +172,7 @@ export default function HeroSection() {
           {/* ACTION BUTTONS */}
           {/* Side by side on every screen size; on small phones the two
               buttons share the width equally. */}
-          <div className="grid grid-cols-2 items-stretch gap-3 sm:flex sm:flex-nowrap sm:items-center sm:gap-3">
+          <div className="grid grid-cols-1 items-stretch gap-3 min-[400px]:grid-cols-2 sm:flex sm:flex-nowrap sm:items-center sm:gap-3">
             <button
               type="button"
               onClick={() => scrollToSection("high-protein-foods")}
@@ -327,7 +327,7 @@ export default function HeroSection() {
                 onClick={() => goTo(index)}
                 aria-label={`Go to banner ${index + 1}`}
                 aria-current={index === currentBanner}
-                className={`h-2 rounded-full transition-all duration-300 ${
+                className={`tap-dot h-2 rounded-full transition-all duration-300 ${
                   index === currentBanner
                     ? "w-7 bg-theme-accent"
                     : "w-2 bg-white/35 hover:bg-white/60"

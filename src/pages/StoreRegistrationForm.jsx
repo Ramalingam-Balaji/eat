@@ -5939,7 +5939,7 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
                               event.preventDefault();
                               openPolicy(agreement.to);
                             }}
-                            className="font-semibold text-theme-primary underline underline-offset-2 hover:text-theme-accent"
+                            className="tap-target inline text-left font-semibold text-theme-primary underline underline-offset-2 hover:text-theme-accent"
                           >
                             {agreement.linkText}
                           </button>
