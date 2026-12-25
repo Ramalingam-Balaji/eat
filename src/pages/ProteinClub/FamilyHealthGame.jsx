@@ -146,7 +146,7 @@ export default function FamilyHealthGame() {
               <img
                 src={familyGameImages.familyHero}
                 alt="Family playing the EatProtein Family Health & Happiness Challenge game"
-                className="w-full rounded-3xl object-cover mix-blend-multiply"
+                className="w-full rounded-3xl object-cover"
               />
             </div>
           </div>
@@ -175,7 +175,7 @@ export default function FamilyHealthGame() {
               <img
                 src={familyGameImages.kitContents}
                 alt="EatProtein Family Kit box, game board, cards and reward stars"
-                className="mx-auto w-full max-w-sm object-contain mix-blend-multiply"
+                className="mx-auto w-full max-w-sm object-contain drop-shadow-md"
               />
             </div>
           </section>
@@ -250,7 +250,7 @@ export default function FamilyHealthGame() {
                   key={screen.alt}
                   src={screen.image}
                   alt={screen.alt}
-                  className="w-full rounded-2xl object-contain mix-blend-multiply"
+                  className="w-full object-contain drop-shadow-md"
                 />
               ))}
             </div>
@@ -268,7 +268,7 @@ export default function FamilyHealthGame() {
                       m.highlight ? "bg-protein-cream" : "bg-theme-surface-alt"
                     }`}
                   >
-                    <img src={m.badge} alt="" className="h-14 w-14 object-contain mix-blend-multiply" />
+                    <img src={m.badge} alt="" className="h-14 w-14 object-contain drop-shadow-sm" />
                     <p className="mt-1 text-sm font-extrabold leading-tight text-protein-dark">{m.title}</p>
                     <p className="mt-1 text-sm font-extrabold text-theme-accent">{m.coins}</p>
                   </div>
@@ -280,7 +280,7 @@ export default function FamilyHealthGame() {
             </div>
 
             <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-theme-sparkle-border bg-theme-surface-alt p-4 text-center sm:flex-row sm:text-left">
-              <img src={familyGameImages.coinsStack} alt="" className="h-20 w-20 shrink-0 object-contain mix-blend-multiply" />
+              <img src={familyGameImages.coinsStack} alt="" className="h-20 w-20 shrink-0 object-contain" />
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-protein-green">Use Your Protein Coins for Orders!</h3>
                 <p className="mt-1 text-sm text-gray-700">
@@ -296,7 +296,7 @@ export default function FamilyHealthGame() {
               <img
                 src={familyGameImages.coinsCart}
                 alt=""
-                className="hidden h-24 w-auto shrink-0 object-contain mix-blend-multiply sm:block"
+                className="hidden h-24 w-auto shrink-0 object-contain sm:block"
               />
             </div>
           </section>
@@ -310,7 +310,7 @@ export default function FamilyHealthGame() {
               <img
                 src={familyGameImages.ctaFamily}
                 alt="Happy family ready for the challenge"
-                className="absolute inset-0 h-full w-full object-cover object-center"
+                className="absolute inset-0 h-full w-full object-contain object-bottom px-3 pt-3"
               />
             </div>
             <div className="self-center px-5 py-5 md:col-span-5">
