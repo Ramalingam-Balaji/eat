@@ -76,7 +76,7 @@ export const communityPosts = {
       communitySlug: "weight-management",
       authorId: "seed-anita",
       authorName: "Anita R.",
-      authorRole: "Protein Leader",
+      authorRole: "Protein Ambassador",
       timeLabel: "1 hour ago",
       category: "Progress",
       text: "This week I focused on 30g protein at breakfast, leafy vegetables at lunch, and 8,000 steps daily. Cravings dropped noticeably!",

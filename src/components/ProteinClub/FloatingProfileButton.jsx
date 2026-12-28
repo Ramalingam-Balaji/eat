@@ -15,13 +15,17 @@ const HIDDEN_PATHS = [
   "/protein-club/leaderboard",
   "/protein-club/leaderboard-rewards",
   "/protein-club/rewards",
+  "/protein-club/how-coins-work",
   "/protein-club/events",
   "/protein-club/resources",
+  "/protein-club/ambassador/apply",
   "/protein-club/orders",
   "/protein-club/checkout",
   // Sign-in, profile form and goal pages.
   "/protein-club/login",
   "/protein-club/register",
+  "/protein-club/join",
+  "/protein-club/profile",
   "/protein-club/goal",
 ];
 

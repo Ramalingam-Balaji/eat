@@ -33,6 +33,7 @@ import {
   blockUser,
   createPost,
   fetchBlockedUserIds,
+  fetchChallenges,
   fetchCommentsByPost,
   fetchCommunityBySlug,
   fetchCommunityMembers,
@@ -69,6 +70,16 @@ const mealImagePresets = [
   { label: "Family Meal", url: clubImages.family },
 ];
 
+const challengePath = (id) => `/protein-club/challenges?challenge=${encodeURIComponent(id)}`;
+const startLabel = (challenge) => {
+  const start = challenge.startDate ? new Date(`${challenge.startDate}T00:00:00`) : null;
+  return start && start > new Date()
+    ? `Starts ${start.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
+    : "Active Now";
+};
+const joinedLabel = (challenge) =>
+  challenge.participantsCount ? `${Number(challenge.participantsCount).toLocaleString()} Joined` : "New";
+
 export default function CommunityDetails() {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -78,6 +89,7 @@ export default function CommunityDetails() {
   const [posts, setPosts] = useState([]);
   const [members, setMembers] = useState([]);
   const [events, setEvents] = useState([]);
+  const [challenges, setChallenges] = useState([]); // only this community's
   const [rsvpIds, setRsvpIds] = useState([]);
   const [savedPostIds, setSavedPostIds] = useState([]);
   const [blockedUids, setBlockedUids] = useState([]);
@@ -117,12 +129,14 @@ export default function CommunityDetails() {
         return;
       }
 
-      const [feedPosts, allEvents] = await Promise.all([
+      const [feedPosts, allEvents, allChallenges] = await Promise.all([
         fetchPostsByCommunity(comm.id, comm.slug),
         fetchEvents(false),
+        fetchChallenges(),
       ]);
 
       setPosts(feedPosts);
+      setChallenges(allChallenges.filter((c) => c.communityId === comm.id));
       setEvents(allEvents.slice(0, 4));
 
       if (!comm._seededFallback) {
@@ -244,7 +258,7 @@ export default function CommunityDetails() {
       setShowPhotoPicker(false);
       setShowPollBuilder(false);
       setPollOptions(["", ""]);
-      showToast("Post published! +50 Protein Points & +10 Coins earned.");
+      showToast("Post published! +10 Coins earned.");
       await refreshProfile();
     } catch (err) {
       showToast(err?.message || "Could not publish post.", "error");
@@ -356,7 +370,7 @@ export default function CommunityDetails() {
       );
       setCommentInputs((prev) => ({ ...prev, [post.id]: "" }));
       setReplyingTo((prev) => ({ ...prev, [post.id]: null }));
-      showToast("Comment added! +20 Protein Points.");
+      showToast("Comment added!");
       await refreshProfile();
     } catch (err) {
       showToast(err?.message || "Unable to post comment.", "error");
@@ -536,7 +550,7 @@ export default function CommunityDetails() {
                   )}
                 </div>
                 <p className="mt-0.5 text-xs font-medium tabular-nums text-gray-500 sm:text-sm">
-                  {(community.membersCount || 0).toLocaleString()} Members ·{" "}
+                  {(community.membersCount || 0).toLocaleString()} {community.membersCount === 1 ? "Member" : "Members"} ·{" "}
                   {(community.discussionsCount || 0).toLocaleString()} Discussions · Public Community
                 </p>
               </div>
@@ -1007,31 +1021,26 @@ export default function CommunityDetails() {
                 Community Challenges
               </h2>
               <p className="mt-1 text-sm text-gray-600">
-                Join guided challenges to build consistency and earn Protein Points.
+                Join guided challenges to build consistency and earn Protein Coins.
               </p>
               <div className="mt-4 space-y-3">
-                {(community.activeChallenges?.length > 0
-                  ? community.activeChallenges
-                  : [
-                      {
-                        id: "21-day-protein-challenge",
-                        title: "21-Day Protein Challenge",
-                        participants: "12,480 Joined",
-                        startsLabel: "Active Now",
-                      },
-                    ]
-                ).map((ch, idx) => (
+                {challenges.length === 0 && (
+                  <p className="rounded-2xl bg-protein-surface p-4 text-base text-gray-700">
+                    This community has no challenge right now.
+                  </p>
+                )}
+                {challenges.map((ch) => (
                   <div
-                    key={idx}
+                    key={ch.id}
                     className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-theme-border bg-protein-surface p-4"
                   >
                     <div>
-                      <p className="text-xs font-bold text-protein-green">{ch.startsLabel}</p>
+                      <p className="text-xs font-bold text-protein-green">{startLabel(ch)}</p>
                       <h3 className="text-base font-semibold text-gray-900">{ch.title}</h3>
-                      <p className="text-xs text-gray-600">{ch.participants}</p>
+                      <p className="text-xs text-gray-600">{ch.durationDays} days · {joinedLabel(ch)}</p>
                     </div>
                     <Link
-                      to="/protein-club/challenges"
+                      to={challengePath(ch.id)}
                       className="ep-btn-sm ep-btn-teal"
                     >
                       Open Challenge <ArrowRight size={14} />
@@ -1039,6 +1048,9 @@ export default function CommunityDetails() {
                   </div>
                 ))}
               </div>
+              <Link to="/protein-club/challenges" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-protein-green hover:underline">
+                See all challenges <ArrowRight size={15} />
+              </Link>
             </div>
           )}
 
@@ -1201,7 +1213,7 @@ export default function CommunityDetails() {
                   }))
                 : community.moderators || [
                     { name: "Priya Sharma", role: "Nutrition Coach" },
-                    { name: "Rohit Varma", role: "Protein Leader" },
+                    { name: "Rohit Varma", role: "Protein Ambassador" },
                   ]
               ).map((m, idx) => (
                 <div key={idx} className="flex items-center justify-between text-xs">
@@ -1219,29 +1231,34 @@ export default function CommunityDetails() {
             </div>
           </div>
 
-          {/* Upcoming Challenge Card */}
+          {/* This community's challenges */}
           <div className="rounded-3xl border border-theme-border bg-white p-5 shadow-sm">
-            <h2 className="text-base font-semibold text-protein-dark">
-              Upcoming Challenge
-            </h2>
-            <div className="mt-3 flex items-center gap-3">
-              <img
-                src={clubImages.challengeDuo}
-                alt="21-Day Challenge"
-                className="h-14 w-14 shrink-0 rounded-xl object-cover"
-              />
-              <div>
-                <p className="text-sm font-extrabold text-gray-900">
-                  21-Day Protein Challenge
-                </p>
-                <p className="text-xs text-gray-500">12,480 Joined · +100 pts/day</p>
-              </div>
-            </div>
-            <Link
-              to="/protein-club/challenges"
-              className="ep-btn-sm ep-btn-teal mt-4 w-full"
-            >
-              Join Challenge <ArrowRight size={14} />
+            <h2 className="text-base font-semibold text-protein-dark">Community Challenges</h2>
+            {challenges.length === 0 && (
+              <p className="mt-2 text-sm text-gray-600">This community has no challenge right now.</p>
+            )}
+            <ul className="mt-3 space-y-4">
+              {challenges.slice(0, 3).map((ch) => (
+                <li key={ch.id}>
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={community.heroImage || clubImages.challengeDuo}
+                      alt=""
+                      className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold text-gray-900">{ch.title}</p>
+                      <p className="text-xs text-gray-600">{ch.durationDays} days · {joinedLabel(ch)}</p>
+                    </div>
+                  </div>
+                  <Link to={challengePath(ch.id)} className="ep-btn-sm ep-btn-teal mt-3 w-full">
+                    View Challenge <ArrowRight size={14} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link to="/protein-club/challenges" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-protein-green hover:underline">
+              See all challenges <ArrowRight size={15} />
             </Link>
           </div>
 

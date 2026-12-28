@@ -54,6 +54,16 @@ const time12 = (t = "") => {
   return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
 
+/** A leader's day in the shape the challenge page shows. */
+const toWebsiteDay = (d) => ({
+  day: d.dayNo,
+  title: d.title,
+  task: d.assignment ? `Assignment: ${d.assignment}` : "",
+  video: /^https?:\/\//i.test(d.videoUrl || "") ? d.videoUrl : "",
+  coins: d.dayNo % 7 === 0 ? 100 : 30, // same award as completeChallengeDay
+  checklist: [...new Set(d.activities || [])],
+});
+
 export const toWebsiteChallenge = (c) => ({
   id: c.id,
   title: c.title,
@@ -62,9 +72,9 @@ export const toWebsiteChallenge = (c) => ({
   durationDays: Number(c.durationDays) || 21,
   goal: c.goal,
   participantsCount: c.participantsCount || 0,
-  rewardPoints: Number(c.rewardPoints) || 0,
   rewardCoins: Number(c.rewardCoins) || 0,
   dailyTasks: c.dailyTasks || [],
+  days: (c.days || []).map(toWebsiteDay),
   startDate: c.startDate,
   leaderName: c.leader?.name || "",
   status: "active",
@@ -93,8 +103,8 @@ const toWebsitePost = (p, slug) => ({
   communityId: slug,
   communitySlug: slug,
   authorId: `leader-${p.leader?.id || "team"}`,
-  authorName: p.leader?.name || "Community Leader",
-  authorRole: "Community Leader",
+  authorName: p.leader?.name || "Protein Ambassador",
+  authorRole: "Protein Ambassador",
   category: p.category || "Tips",
   text: p.title ? `${p.title}\n\n${p.text}` : p.text,
   tags: p.tags || [],
@@ -108,7 +118,30 @@ const toWebsitePost = (p, slug) => ({
   fromLeader: true,
 });
 
-/** Community with its approved details, rules and challenges applied. */
+/**
+ * New communities from Protein Ambassadors, once approved, in the shape of the
+ * site's own ones. Details and rules are added by applyCommunityContent().
+ */
+export const newCommunities = (published) =>
+  Object.values(published || {})
+    .filter((pub) => pub.community)
+    .map(({ community: c }) => ({
+      id: c.id,
+      slug: c.id,
+      badge: "",
+      official: false,
+      membersCount: c.membersCount || 1,
+      discussionsCount: 0,
+      challengesCount: 0,
+      started: new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" }),
+      status: "active",
+      moderators: [{ name: c.leader.name, role: "Protein Ambassador" }],
+      diet: ["Any"],
+      stage: ["Adults"],
+      location: "India",
+    }));
+
+/** Community with its approved details and rules applied. Its challenges come with fetchChallenges(). */
 export function applyCommunityContent(community, published) {
   const pub = published?.[community.id];
   if (!pub) return community;
@@ -116,14 +149,7 @@ export function applyCommunityContent(community, published) {
   if (pub.profile) PROFILE_KEYS.forEach((k) => pub.profile[k] != null && (next[k] = pub.profile[k]));
   if (pub.rules?.length) next.rules = pub.rules;
   if (pub.challenges?.length) {
-    const extra = pub.challenges.map((c) => ({
-      id: c.id,
-      title: c.title,
-      participants: "New",
-      startsLabel: c.startDate ? `Starts ${dateLabel(c.startDate)}` : "Active Now",
-    }));
-    next.activeChallenges = [...extra, ...(community.activeChallenges || [])];
-    next.challengesCount = Number(community.challengesCount || 0) + extra.length;
+    next.challengesCount = Number(community.challengesCount || 0) + pub.challenges.length;
   }
   return next;
 }

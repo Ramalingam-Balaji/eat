@@ -2,8 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
-  BookOpen,
-  CalendarDays,
   CheckCircle2,
   Clock,
   Search,
@@ -23,10 +21,6 @@ import { defaultResources } from "./data/communities";
 export default function EventsResources({ mode = "events" }) {
   const navigate = useNavigate();
   const { user, profile, showToast } = useProteinClubAuth();
-
-  const [viewOverride, setViewOverride] = useState(null);
-  const activeView = viewOverride?.mode === mode ? viewOverride.value : mode;
-  const setActiveView = (value) => setViewOverride({ mode, value });
 
   const [events, setEvents] = useState([]);
   const [rsvpIds, setRsvpIds] = useState([]);
@@ -116,7 +110,7 @@ export default function EventsResources({ mode = "events" }) {
   return (
     <ProteinClubLayout
       breadcrumbs={[
-        { label: activeView === "resources" ? "Resources" : "Events & Webinars" },
+        { label: mode === "resources" ? "Resources" : "Events & Webinars" },
       ]}
     >
       <div className="space-y-5">
@@ -129,7 +123,7 @@ export default function EventsResources({ mode = "events" }) {
                 Learn & Connect
               </span>
               <h1 className="mt-2 text-2xl font-bold tracking-tight text-protein-dark sm:text-3xl">
-                {activeView === "resources"
+                {mode === "resources"
                   ? "Nutrition & Meal Resources"
                   : "Events, Webinars & Meetups"}
               </h1>
@@ -139,36 +133,9 @@ export default function EventsResources({ mode = "events" }) {
             </div>
 
           </div>
-
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveView("events")}
-              className={`inline-flex items-center gap-2 rounded-[14px] px-5 py-2 text-sm font-bold transition ${
-                activeView === "events"
-                  ? "bg-protein-green text-white shadow-sm"
-                  : "bg-white text-gray-700 hover:bg-theme-surface-alt"
-              }`}
-            >
-              <CalendarDays size={16} />
-              Events & Webinars
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveView("resources")}
-              className={`inline-flex items-center gap-2 rounded-[14px] px-5 py-2 text-sm font-bold transition ${
-                activeView === "resources"
-                  ? "bg-protein-green text-white shadow-sm"
-                  : "bg-white text-gray-700 hover:bg-theme-surface-alt"
-              }`}
-            >
-              <BookOpen size={16} />
-              Resources & Guides
-            </button>
-          </div>
         </section>
 
-        {activeView === "events" && (
+        {mode === "events" && (
           <div className="space-y-4">
             {/* Event Type Filter */}
             <div className="flex flex-wrap items-center gap-2">
@@ -272,7 +239,7 @@ export default function EventsResources({ mode = "events" }) {
           </div>
         )}
 
-        {activeView === "resources" && (
+        {mode === "resources" && (
           <div className="space-y-4">
             <div className="relative max-w-md">
               <Search

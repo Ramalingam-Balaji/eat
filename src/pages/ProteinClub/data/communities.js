@@ -52,23 +52,9 @@ export const communities = [
     about:
       "A space for anyone who wants to build lean muscle in a healthy and sustainable way with the right protein, strength workouts, and daily habit accountability.",
     moderators: [
-      { name: "Rohit Varma", role: "Protein Leader", initials: "RV" },
+      { name: "Rohit Varma", role: "Protein Ambassador", initials: "RV" },
       { name: "Priya Sharma", role: "Nutrition Coach", initials: "PS" },
       { name: "Suresh K.", role: "Strength Expert", initials: "SK" },
-    ],
-    activeChallenges: [
-      {
-        id: "21-day-protein-challenge",
-        title: "21-Day Build Muscle Challenge",
-        participants: "2,860 Joined",
-        startsLabel: "Starts Apr 20, 2026",
-      },
-      {
-        id: "strength-basics-challenge",
-        title: "7-Day Strength & Recovery",
-        participants: "1,420 Joined",
-        startsLabel: "Weekly Sprint",
-      },
     ],
     goal: "Build Muscle",
     diet: ["Any", "Non-Vegetarian", "Egg & Dairy"],
@@ -104,14 +90,6 @@ export const communities = [
       { name: "Priya Sharma", role: "Nutrition Coach", initials: "PS" },
       { name: "Anita R.", role: "Community Mentor", initials: "AR" },
     ],
-    activeChallenges: [
-      {
-        id: "21-day-protein-challenge",
-        title: "21-Day Protein Habit Challenge",
-        participants: "3,120 Joined",
-        startsLabel: "Active Now",
-      },
-    ],
     goal: "Lose Fat",
     diet: ["Any", "Vegetarian", "Vegan"],
     stage: ["Adults", "Women"],
@@ -146,14 +124,6 @@ export const communities = [
       { name: "Suresh K.", role: "Family Wellness Mentor", initials: "SK" },
       { name: "Priya Sharma", role: "Nutrition Coach", initials: "PS" },
     ],
-    activeChallenges: [
-      {
-        id: "21-day-protein-challenge",
-        title: "Family Breakfast Protein Challenge",
-        participants: "2,320 Joined",
-        startsLabel: "Active Now",
-      },
-    ],
     goal: "Family Nutrition",
     diet: ["Any", "Vegetarian", "Egg & Dairy"],
     stage: ["Adults", "Kids (4–12 yrs)", "Women"],
@@ -186,14 +156,6 @@ export const communities = [
       "A supportive space for women to share healthy habits, strength training journeys, energy optimization, and everyday nutrition ideas.",
     moderators: [
       { name: "Sita Reddy", role: "Women's Wellness Lead", initials: "SR" },
-    ],
-    activeChallenges: [
-      {
-        id: "21-day-protein-challenge",
-        title: "21-Day Women's Wellness Sprint",
-        participants: "1,890 Joined",
-        startsLabel: "Active Now",
-      },
     ],
     goal: "Improve Health",
     diet: ["Any", "Vegetarian", "Vegan"],
@@ -228,7 +190,6 @@ export const communities = [
     moderators: [
       { name: "Lakshmi N.", role: "Parent Leader", initials: "LN" },
     ],
-    activeChallenges: [],
     goal: "Family Nutrition",
     diet: ["Any", "Vegetarian", "Egg & Dairy"],
     stage: ["Kids (4–12 yrs)"],
@@ -262,7 +223,6 @@ export const communities = [
     moderators: [
       { name: "Anjali M.", role: "Veg Nutrition Lead", initials: "AM" },
     ],
-    activeChallenges: [],
     goal: "Eat More Protein",
     diet: ["Vegetarian", "Vegan"],
     stage: ["Adults", "Women", "Kids (4–12 yrs)"],
@@ -294,9 +254,8 @@ export const communities = [
     about:
       "Share recipes, high-protein breakfast ideas, and everyday habits using eggs, curd, paneer, and dairy.",
     moderators: [
-      { name: "Kiran Kumar", role: "Protein Leader", initials: "KK" },
+      { name: "Kiran Kumar", role: "Protein Ambassador", initials: "KK" },
     ],
-    activeChallenges: [],
     goal: "Eat More Protein",
     diet: ["Egg & Dairy", "Vegetarian"],
     stage: ["Adults", "Kids (4–12 yrs)"],
@@ -330,7 +289,6 @@ export const communities = [
     moderators: [
       { name: "Ramesh Rao", role: "Senior Wellness Mentor", initials: "RR" },
     ],
-    activeChallenges: [],
     goal: "Stay Active",
     diet: ["Any", "Vegetarian", "Egg & Dairy"],
     stage: ["50+ Senior"],
@@ -364,7 +322,6 @@ export const communities = [
     moderators: [
       { name: "Manoj Kumar", role: "City Champion", initials: "MK" },
     ],
-    activeChallenges: [],
     goal: "Stay Active",
     diet: ["Any"],
     stage: ["Adults", "Women", "50+ Senior"],
@@ -372,16 +329,29 @@ export const communities = [
   },
 ];
 
+// Every challenge on the website, except the ones ambassadors add. With a
+// communityId it belongs to that community and is also shown on its page;
+// with "" it is released by EatProtein Club for everyone.
 export const defaultChallenges = [
   {
     id: "21-day-protein-challenge",
     title: "21-Day Protein Challenge",
     subtitle: "Build a consistent protein habit for a stronger, fitter and healthier you.",
-    communityId: "build-muscle",
+    communityId: "",
     durationDays: 21,
     goal: "Build Muscle",
     participantsCount: 12480,
-    rewardPoints: 100,
+    rewardCoins: 50,
+    status: "active",
+  },
+  {
+    id: "21-day-build-muscle-challenge",
+    title: "21-Day Build Muscle Challenge",
+    subtitle: "Hit your protein target and train with purpose for 21 days.",
+    communityId: "build-muscle",
+    durationDays: 21,
+    goal: "Build Muscle",
+    participantsCount: 2860,
     rewardCoins: 50,
     status: "active",
   },
@@ -393,8 +363,40 @@ export const defaultChallenges = [
     durationDays: 7,
     goal: "Build Muscle",
     participantsCount: 3840,
-    rewardPoints: 100,
     rewardCoins: 40,
+    status: "active",
+  },
+  {
+    id: "21-day-protein-habit-challenge",
+    title: "21-Day Protein Habit Challenge",
+    subtitle: "Balanced, protein-rich meals every day to support healthy weight.",
+    communityId: "weight-management",
+    durationDays: 21,
+    goal: "Lose Fat",
+    participantsCount: 3120,
+    rewardCoins: 50,
+    status: "active",
+  },
+  {
+    id: "family-breakfast-challenge",
+    title: "Family Breakfast Protein Challenge",
+    subtitle: "Start every family morning with a protein-rich breakfast.",
+    communityId: "family-nutrition",
+    durationDays: 21,
+    goal: "Family Nutrition",
+    participantsCount: 2320,
+    rewardCoins: 50,
+    status: "active",
+  },
+  {
+    id: "womens-wellness-sprint",
+    title: "21-Day Women's Wellness Sprint",
+    subtitle: "Steady protein, strength and energy for women, one day at a time.",
+    communityId: "women-protein",
+    durationDays: 21,
+    goal: "Improve Health",
+    participantsCount: 1890,
+    rewardCoins: 50,
     status: "active",
   },
 ];
@@ -405,7 +407,7 @@ export const defaultChallengeDays = [
     title: "Know Your Protein Need",
     task: "Calculate your personalized daily protein requirement using the Protein Calculator.",
     video: "/videos/day-1.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Set your primary goal",
       "Check your daily gram target",
@@ -417,7 +419,7 @@ export const defaultChallengeDays = [
     title: "Protein-Rich Breakfast",
     task: "Start your morning with 25g+ protein from eggs, Greek yogurt, paneer, or sprouts.",
     video: "/videos/day-2.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Include 25g+ protein in breakfast",
       "Log your morning meal",
@@ -429,7 +431,7 @@ export const defaultChallengeDays = [
     title: "Add Protein to Every Meal",
     task: "Balance breakfast, lunch, snack, and dinner so each contains a whole protein source.",
     video: "/videos/day-3.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Add dal/paneer/chicken/eggs to lunch",
       "Add protein-rich dinner",
@@ -441,7 +443,7 @@ export const defaultChallengeDays = [
     title: "Hydration & Protein",
     task: "Drink 2.5–3 liters of water alongside your daily protein meals for clean digestion.",
     video: "/videos/day-4.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Drink 8+ glasses of water",
       "Hit your daily protein goal",
@@ -453,7 +455,7 @@ export const defaultChallengeDays = [
     title: "Strength Basics",
     task: "Complete 30 minutes of resistance exercise, bodyweight training, or brisk incline walking.",
     video: "/videos/day-5.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "30 mins strength/resistance work",
       "Post-workout protein within 2 hours",
@@ -465,7 +467,7 @@ export const defaultChallengeDays = [
     title: "Sleep & Recovery",
     task: "Prioritize 7–8 hours of quality sleep and include slow-digesting protein at dinner.",
     video: "/videos/day-6.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Balanced high-protein dinner",
       "Screen-free wind down",
@@ -477,7 +479,7 @@ export const defaultChallengeDays = [
     title: "Track Your Protein",
     task: "Log your total protein intake for today (as per your daily target) and stay consistent.",
     video: "/videos/day-7.mp4",
-    points: 100,
+    coins: 100,
     checklist: [
       "Eat protein-rich meals as per your goal",
       "Log your total protein intake in EatProtein",
@@ -489,7 +491,7 @@ export const defaultChallengeDays = [
     title: "Protein Snacks",
     task: "Swap refined snacks for roasted chana, almonds, boiled eggs, or buttermilk.",
     video: "/videos/day-8.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "15g+ high-protein evening snack",
       "Zero fried snacks",
@@ -501,7 +503,7 @@ export const defaultChallengeDays = [
     title: "Plant vs Animal Protein",
     task: "Explore combining complementary plant proteins or adding lean dairy/egg boosts.",
     video: "/videos/day-9.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Combine grain + legume or dairy",
       "Hit 100% protein target",
@@ -513,7 +515,7 @@ export const defaultChallengeDays = [
     title: "Protein for Weight Goals",
     task: "Distribute protein evenly across meals to keep hunger stable all day.",
     video: "/videos/day-10.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Eat 30g protein before 1 PM",
       "Log afternoon snack",
@@ -525,7 +527,7 @@ export const defaultChallengeDays = [
     title: "Home Protein Meals",
     task: "Cook or assemble a quick 15-minute home protein bowl.",
     video: "/videos/day-11.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Prepare a home high-protein bowl",
       "Share meal tip in feed",
@@ -537,7 +539,7 @@ export const defaultChallengeDays = [
     title: "Active Movement",
     task: "Reach 8,000+ steps alongside consistent meal timing.",
     video: "/videos/day-12.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "8,000+ steps completed",
       "Hit daily protein target",
@@ -549,7 +551,7 @@ export const defaultChallengeDays = [
     title: "Muscle Recovery",
     task: "Focus on leucine-rich protein sources after physical activity.",
     video: "/videos/day-13.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Post-activity protein meal",
       "Gentle stretching",
@@ -561,11 +563,11 @@ export const defaultChallengeDays = [
     title: "Protein & Immunity",
     task: "Pair your protein meals with seasonal vegetables and vitamin-rich foods.",
     video: "/videos/day-14.mp4",
-    points: 500,
+    coins: 100,
     checklist: [
       "Colorful veggie + protein plate",
       "Celebrate 14-day milestone!",
-      "Earn +500 Streak Bonus",
+      "Earn +100 Coins Streak Bonus",
     ],
   },
   {
@@ -573,7 +575,7 @@ export const defaultChallengeDays = [
     title: "Midday Energy Check",
     task: "Avoid afternoon energy crashes with a protein + fiber lunch.",
     video: "/videos/day-15.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Balanced lunch",
       "15g protein snack",
@@ -585,7 +587,7 @@ export const defaultChallengeDays = [
     title: "Weekend Meal Prep",
     task: "Prep boiled eggs, soaked sprouts, or marinated paneer for busy days.",
     video: "/videos/day-16.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Prep 2 protein staples",
       "Log daily intake",
@@ -597,7 +599,7 @@ export const defaultChallengeDays = [
     title: "Mindful Portions",
     task: "Weigh or measure one protein staple today to calibrate your portions.",
     video: "/videos/day-17.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Measure paneer/dal/chicken serving",
       "Hit target within 5g",
@@ -609,7 +611,7 @@ export const defaultChallengeDays = [
     title: "Family Protein Meal",
     task: "Share one high-protein meal recipe with your family or household.",
     video: "/videos/day-18.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Cook/share a family protein meal",
       "Post feedback",
@@ -621,7 +623,7 @@ export const defaultChallengeDays = [
     title: "Consistency Under Pressure",
     task: "Hit your protein target even on a busy workday schedule.",
     video: "/videos/day-19.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Pack a portable protein snack",
       "Complete target",
@@ -633,7 +635,7 @@ export const defaultChallengeDays = [
     title: "Reflection & Progress",
     task: "Compare your energy levels and consistency since Day 1.",
     video: "/videos/day-20.mp4",
-    points: 100,
+    coins: 30,
     checklist: [
       "Review your 20-day streak",
       "Share a win with community",
@@ -645,7 +647,7 @@ export const defaultChallengeDays = [
     title: "Become a Protein Champion",
     task: "Complete Day 21, lock in your habit, and claim your Protein Champion badge!",
     video: "/videos/day-21.mp4",
-    points: 500,
+    coins: 100,
     checklist: [
       "Hit 100% of daily protein goal",
       "Mark final Day 21 complete",
@@ -713,7 +715,7 @@ export const defaultEvents = [
     title: "Build Muscle — 4 Week Workout & Protein Plan",
     communityId: "build-muscle",
     communityTitle: "Build Muscle Community",
-    hostName: "Rohit Varma, Protein Leader",
+    hostName: "Rohit Varma, Protein Ambassador",
     dateLabel: "Dec 05, 2026",
     timeLabel: "6:00 PM – 7:00 PM IST",
     type: "Workshop",
@@ -737,12 +739,12 @@ export const defaultEvents = [
 ];
 
 export const defaultChampions = [
-  { uid: "champ-priya", displayName: "Priya Sharma", location: "Hyderabad", points: 2980, streak: 21, rankBadge: "Protein Champion" },
-  { uid: "champ-rohit", displayName: "Rohit Varma", location: "Visakhapatnam", points: 2760, streak: 21, rankBadge: "Protein Leader" },
-  { uid: "champ-sita", displayName: "Sita Reddy", location: "Bengaluru", points: 2450, streak: 20, rankBadge: "Senior Leader" },
-  { uid: "champ-arjun", displayName: "Arjun Mehta", location: "Mumbai", points: 2180, streak: 19, rankBadge: "Top Contributor" },
-  { uid: "champ-kiran", displayName: "Kiran Kumar", location: "Chennai", points: 1960, streak: 19, rankBadge: "Challenger" },
-  { uid: "champ-anjali", displayName: "Anjali M.", location: "Pune", points: 1520, streak: 14, rankBadge: "Member" },
+  { uid: "champ-priya", displayName: "Priya Sharma", location: "Hyderabad", coins: 2980, streak: 21, rankBadge: "Protein Champion" },
+  { uid: "champ-rohit", displayName: "Rohit Varma", location: "Visakhapatnam", coins: 2760, streak: 21, rankBadge: "Protein Ambassador" },
+  { uid: "champ-sita", displayName: "Sita Reddy", location: "Bengaluru", coins: 2450, streak: 20, rankBadge: "Senior Ambassador" },
+  { uid: "champ-arjun", displayName: "Arjun Mehta", location: "Mumbai", coins: 2180, streak: 19, rankBadge: "Top Contributor" },
+  { uid: "champ-kiran", displayName: "Kiran Kumar", location: "Chennai", coins: 1960, streak: 19, rankBadge: "Challenger" },
+  { uid: "champ-anjali", displayName: "Anjali M.", location: "Pune", coins: 1520, streak: 14, rankBadge: "Member" },
 ];
 
 export const defaultResources = [
@@ -802,11 +804,11 @@ export const defaultResources = [
   },
 ];
 
-export const pointScoringRules = [
-  { action: "Complete daily challenge task", points: "+100 pts" },
-  { action: "7-day / 14-day challenge streak", points: "+500 pts" },
-  { action: "Join a challenge", points: "+100 pts" },
-  { action: "Helpful community post", points: "+50 pts" },
-  { action: "Log daily protein intake", points: "+20 pts" },
-  { action: "Helpful community comment", points: "+20 pts" },
+// Coins a member earns per action (same amounts as proteinClubService.js).
+export const coinEarningRules = [
+  { action: "Complete daily challenge task", coins: "+30 coins" },
+  { action: "Every 7-day streak & Day 21", coins: "+100 coins" },
+  { action: "Join a challenge", coins: "+25 coins" },
+  { action: "Helpful community post", coins: "+10 coins" },
+  { action: "Log daily protein intake", coins: "+10 coins" },
 ];

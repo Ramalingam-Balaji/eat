@@ -482,7 +482,6 @@ export default function ClubProteinCalculator() {
       <div className="lg:col-span-3 lg:border-l lg:border-theme-border lg:pl-6">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-protein-dark via-protein-hover to-protein-green p-4 text-white shadow-xl">
           <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32 rounded-full bg-theme-surface-alt blur-2xl" />
 
           <div className="relative flex items-center gap-4">
             <ProteinRing grams={grams} />

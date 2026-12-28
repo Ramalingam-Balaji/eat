@@ -925,11 +925,11 @@ export default function Franchise() {
 
       {/* ========================= EARNINGS =========================== */}
       <section className="px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary px-5 py-7 text-white shadow-soft sm:px-8 sm:py-9 lg:grid-cols-[1.25fr_1fr_1fr] lg:items-center lg:gap-x-8 lg:gap-y-6 lg:px-10 lg:py-10">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary px-5 py-7 text-white shadow-soft sm:px-8 sm:py-9 lg:grid-cols-2 lg:px-10 lg:py-10">
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5" />
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/[0.04]" />
 
-          <div className="relative flex items-center gap-4 sm:gap-5">
+          <div className="relative flex items-center gap-4 sm:gap-7 lg:col-span-2">
             {/* Rising bars + arrow */}
             <div aria-hidden="true" className="relative hidden h-20 w-24 shrink-0 min-[420px]:block sm:h-24 sm:w-28">
               <div className="absolute bottom-0 left-0 flex h-full w-full items-end gap-1.5">
@@ -951,44 +951,49 @@ export default function Franchise() {
               <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
                 How Much Can You Earn?
               </h2>
-              <p className="mt-1.5 text-base font-medium leading-6 text-white/85 sm:text-lg">
+              <p className="mt-2 text-base font-medium leading-6 text-white/85 sm:text-lg sm:leading-7">
                 Earn <span className="font-extrabold text-theme-accent-gold">30%</span> of
                 the eligible net contribution after agreed expenses.
               </p>
             </div>
           </div>
 
-          <div className="relative border-white/25 lg:border-l lg:pl-8">
-            <p className="text-sm font-semibold text-white/85 sm:text-base">
+          {/* Typical earnings */}
+          <div className="relative flex flex-col justify-center rounded-2xl border border-white/20 bg-white/10 px-5 py-5 sm:px-6 sm:py-6">
+            <p className="text-base font-semibold text-white/85 sm:text-lg">
               Typical Earning Potential*
             </p>
-            <p className="mt-1 text-3xl font-extrabold leading-tight text-theme-accent-gold min-[480px]:text-4xl sm:text-5xl">
-              <span className="min-[400px]:whitespace-nowrap">₹50,000 – ₹3,00,000</span>
+            <p className="mt-2 text-2xl font-extrabold leading-tight text-theme-accent-gold min-[400px]:text-3xl sm:text-4xl">
+              <span className="whitespace-nowrap">₹50,000 –</span>{" "}
+              <span className="whitespace-nowrap">₹3,00,000</span>
             </p>
-            <p className="text-base font-semibold text-white/85 sm:text-lg">per month</p>
+            <p className="mt-1 text-base font-medium text-white/85">per month</p>
           </div>
 
-          <div className="relative flex items-center gap-4 rounded-2xl border border-white/20 bg-white/10 px-5 py-5 backdrop-blur">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/25 bg-white/10">
-              <CalendarDays size={26} className="text-white" />
-            </span>
-            <p className="text-base font-medium leading-6 text-white/90">
-              Example: With ₹5 Lakhs (Area Franchise), you can potentially earn{" "}
-              <span className="block text-lg font-extrabold text-white sm:text-xl">
-                ₹50,000 – ₹1,00,000/month*
-              </span>
+          {/* Worked example */}
+          <div className="relative flex flex-col justify-center rounded-2xl border border-white/20 bg-white/10 px-5 py-5 sm:px-6 sm:py-6">
+            <p className="flex items-center gap-2.5 text-base font-semibold text-white/85 sm:text-lg">
+              <CalendarDays size={22} className="shrink-0 text-white" aria-hidden="true" />
+              Example: ₹5 Lakhs Area Franchise
+            </p>
+            <p className="mt-2 text-2xl font-extrabold leading-tight text-white min-[400px]:text-3xl sm:text-4xl">
+              <span className="whitespace-nowrap">₹50,000 –</span>{" "}
+              <span className="whitespace-nowrap">₹1,00,000*</span>
+            </p>
+            <p className="mt-1 text-base font-medium text-white/85">
+              potential earnings per month
             </p>
           </div>
 
           {/* How earnings work */}
-          <div className="relative border-t border-white/15 pt-6 lg:col-span-3">
+          <div className="relative border-t border-white/15 pt-6 lg:col-span-2">
             <p className="text-base font-medium leading-7 text-white/85 sm:text-lg">
               <span className="font-extrabold text-white">How your earnings work: </span>
               no shop or stock needed. Customers in your territory order from EatProtein
               partner stores through the app, and you earn a share of every eligible order.
             </p>
 
-            <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+            <ol className="mt-4 grid gap-4 lg:grid-cols-3">
               {earningSteps.map(({ icon: Icon, title, text }, index) => (
                 <li
                   key={title}

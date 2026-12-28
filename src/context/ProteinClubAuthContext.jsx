@@ -9,7 +9,9 @@ import {
   saveUserProfile,
   VALID_DIETS,
   VALID_GOALS,
+  VALID_INTERESTS,
 } from "../services/proteinClubService";
+import { sendReferral } from "../services/ambassadorService";
 
 /**
  * Protein Club account state: the signed-in member, their public profile and
@@ -20,6 +22,9 @@ import {
  * this context keeps working unchanged.
  */
 const ProteinClubAuthContext = createContext(null);
+
+const PENDING_GOAL_KEY = "eatprotein_pending_goal";
+const limit = (value, min, max) => Math.min(max, Math.max(min, Number(value)));
 
 export function ProteinClubAuthProvider({ children }) {
   const [account, setAccount] = useState(() => getSessionAccount());
@@ -62,21 +67,57 @@ export function ProteinClubAuthProvider({ children }) {
     };
   }, []);
 
+  /** Finish joining: only the few details asked on the join form. */
+  const joinClub = useCallback(
+    async ({ fullName, mobile, email = "", city, interest }) => {
+      if (!user) throw new Error("Please sign in first.");
+      const name = clampStr(fullName, 80);
+      if (!name || !mobile || !city || !VALID_INTERESTS.includes(interest)) {
+        throw new Error("Please fill in all required details.");
+      }
+
+      // A goal picked on the goal page before signing in is kept.
+      let picked = null;
+      try {
+        picked = JSON.parse(sessionStorage.getItem(PENDING_GOAL_KEY));
+      } catch {
+        picked = null;
+      }
+
+      await saveUserProfile(user.uid, {
+        profile: {
+          displayName: name,
+          location: clampStr(city, 100),
+          interest,
+          ...(VALID_GOALS.includes(picked?.goal) && Number(picked.dailyProteinTarget) > 0
+            ? { goal: picked.goal, dailyProteinTarget: limit(picked.dailyProteinTarget, 20, 400) }
+            : {}),
+        },
+        privateInfo: {
+          fullName: name,
+          mobile: clampStr(mobile, 20),
+          email: clampStr(email, 160),
+        },
+      });
+      sessionStorage.removeItem(PENDING_GOAL_KEY);
+      sendReferral({ uid: user.uid, name, city });
+      await refreshProfile();
+    },
+    [user, refreshProfile]
+  );
+
+  /** Save the Edit Profile page. Details left empty stay empty. */
   const saveProfile = useCallback(
     async ({
       fullName,
       mobile = "",
       email = "",
-      age = 30,
-      gender = "Male",
-      location = "Visakhapatnam, AP",
-      dietPreference = "Non-Vegetarian",
+      age,
+      gender = "",
+      location,
+      interest = "",
+      dietPreference = "",
       photoURL = "",
-      goal = "Build Muscle",
-      dailyProteinTarget = 90,
-      heightCm = 165,
-      weightKg = 69,
-      activityLevel = "Moderately Active",
     }) => {
       if (!user) throw new Error("Please sign in first to save your profile.");
 
@@ -84,21 +125,17 @@ export function ProteinClubAuthProvider({ children }) {
       await saveUserProfile(user.uid, {
         profile: {
           displayName: cleanName,
-          photoURL: clampUrl(photoURL || user.photoURL || ""),
+          photoURL: clampUrl(photoURL),
           location: clampStr(location, 100),
-          goal: VALID_GOALS.includes(goal) ? goal : "Build Muscle",
-          dietPreference: VALID_DIETS.includes(dietPreference) ? dietPreference : "Non-Vegetarian",
-          dailyProteinTarget: Math.min(400, Math.max(20, Number(dailyProteinTarget) || 90)),
+          interest: VALID_INTERESTS.includes(interest) ? interest : "",
+          dietPreference: VALID_DIETS.includes(dietPreference) ? dietPreference : "",
         },
         privateInfo: {
-          fullName: clampStr(fullName || cleanName, 100),
-          email: clampStr(email || user.email || "", 160),
+          fullName: cleanName,
+          email: clampStr(email, 160),
           mobile: clampStr(mobile || user.phoneNumber || "", 20),
-          age: Math.min(120, Math.max(1, Number(age) || 30)),
-          gender: ["Male", "Female", "Other", ""].includes(gender) ? gender : "Other",
-          heightCm: Math.min(260, Math.max(40, Number(heightCm) || 165)),
-          weightKg: Math.min(350, Math.max(5, Number(weightKg) || 69)),
-          activityLevel: clampStr(activityLevel, 60),
+          age: Number(age) ? limit(age, 1, 120) : null,
+          gender: ["Male", "Female", "Other"].includes(gender) ? gender : "",
         },
       });
       await refreshProfile();
@@ -106,30 +143,20 @@ export function ProteinClubAuthProvider({ children }) {
     [user, refreshProfile]
   );
 
+  /** Save the goal page. */
   const saveGoalAndTarget = useCallback(
-    async ({ goal, dailyProteinTarget, dietPreference, age, weightKg, heightCm, activityLevel }) => {
+    async ({ goal, dailyProteinTarget }) => {
       if (!user) throw new Error("Please sign in to save your protein goal.");
 
       await saveUserProfile(user.uid, {
         profile: {
-          displayName: profile?.displayName || user.displayName || "EatProtein Member",
-          location: profile?.location || "India",
           goal: VALID_GOALS.includes(goal) ? goal : "Build Muscle",
-          dailyProteinTarget: Math.min(400, Math.max(20, Math.round(Number(dailyProteinTarget) || 90))),
-          dietPreference: VALID_DIETS.includes(dietPreference)
-            ? dietPreference
-            : profile?.dietPreference || "Non-Vegetarian",
-        },
-        privateInfo: {
-          age: Math.min(120, Math.max(1, Number(age || privateInfo?.age || 30))),
-          heightCm: Math.min(260, Math.max(40, Number(heightCm || privateInfo?.heightCm || 165))),
-          weightKg: Math.min(350, Math.max(5, Number(weightKg || privateInfo?.weightKg || 69))),
-          activityLevel: clampStr(activityLevel || privateInfo?.activityLevel || "Moderately Active", 60),
+          dailyProteinTarget: limit(Math.round(Number(dailyProteinTarget) || 90), 20, 400),
         },
       });
       await refreshProfile();
     },
-    [user, profile, privateInfo, refreshProfile]
+    [user, refreshProfile]
   );
 
   const logout = useCallback(async () => {
@@ -149,6 +176,7 @@ export function ProteinClubAuthProvider({ children }) {
         loading: false,
         signInWithGoogle,
         signInWithPhone,
+        joinClub,
         saveProfile,
         saveGoalAndTarget,
         refreshProfile,

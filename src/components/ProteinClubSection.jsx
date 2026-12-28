@@ -58,7 +58,7 @@ function ProteinClub() {
             </div>
 
             <Link
-              to={user ? "/protein-club/my-club" : "/protein-club/register"}
+              to={user ? "/protein-club/my-club" : "/protein-club"}
               className="ep-btn ep-btn-primary mt-6 w-full self-start sm:w-auto"
             >
               {user ? "Open My Protein Club" : "Join Free"}

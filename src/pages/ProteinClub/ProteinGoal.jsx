@@ -70,7 +70,7 @@ export default function ProteinGoal() {
   // Set when coming from "Edit Profile": go back to the dashboard after saving.
   const returnTo = location.state?.returnTo;
   const [searchParams] = useSearchParams();
-  const { user, profile, privateInfo, saveGoalAndTarget, showToast } =
+  const { profile, privateInfo, saveGoalAndTarget, showToast } =
     useProteinClubAuth();
 
   const initialGoal =
@@ -81,15 +81,9 @@ export default function ProteinGoal() {
   );
   // The calculator panel was removed from this page; the target is still worked
   // out from the saved profile (or defaults) so it can be stored with the goal.
-  const age = Number(privateInfo?.age) || 30;
   const weightKg = Number(privateInfo?.weightKg) || 69;
-  const heightCm = Number(privateInfo?.heightCm) || 165;
   const activityLevel =
     privateInfo?.activityLevel || "Moderately Active (3–5 days/week)";
-  const dietPreference =
-    profile?.dietPreference === "Non-Veg"
-      ? "Non-Vegetarian"
-      : profile?.dietPreference || "Non-Vegetarian";
   const [saving, setSaving] = useState(false);
 
   const calculation = useMemo(
@@ -105,15 +99,10 @@ export default function ProteinGoal() {
   const handleContinue = async () => {
     setSaving(true);
     try {
-      if (user) {
+      if (profile) {
         await saveGoalAndTarget({
           goal: selectedGoal,
           dailyProteinTarget: calculation.dailyGrams,
-          dietPreference,
-          age,
-          weightKg,
-          heightCm,
-          activityLevel,
         });
         showToast(
           `Goal "${selectedGoal}" & ${calculation.dailyGrams}g/day target saved!`
@@ -128,7 +117,6 @@ export default function ProteinGoal() {
           JSON.stringify({
             goal: selectedGoal,
             dailyProteinTarget: calculation.dailyGrams,
-            dietPreference,
           })
         );
         showToast("Goal selected! Sign in to save your target & join communities.", "info");
