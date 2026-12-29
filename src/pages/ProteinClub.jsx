@@ -590,11 +590,11 @@
 //                 Open Web Dashboard <ArrowRight size={16} />
 //               </Link>
 //               <Link
-//                 to="/protein-club/leader-application"
+//                 to="/protein-club/ambassador"
 //                 className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
 //               >
 //                 <Award size={16} />
-//                 Apply to be Protein Leader
+//                 Apply to be Protein Ambassador
 //               </Link>
 //             </div>
 //           </div>
@@ -707,7 +707,7 @@ const whyJoinItems = [
     icon: Gift,
     iconBg: "bg-protein-cream text-theme-accent-gold",
     title: "Healthy Engagement Rewards",
-    desc: "Earn Protein Points for consistency and Protein Coins redeemable for discounts, delivery passes, and starter boxes.",
+    desc: "Earn Protein Coins for consistency, redeemable for discounts, delivery passes, and starter boxes.",
   },
   {
     icon: RefreshCw,
@@ -728,7 +728,7 @@ const stories = [
   {
     name: "Rohit Varma",
     role: "Strength Enthusiast · Visakhapatnam",
-    metric: "+2,760 Points · 4-Month Active Member",
+    metric: "+2,760 Coins · 4-Month Active Member",
     quote:
       "Checking in with the Build Muscle community kept me accountable on busy workweeks. My energy in morning gym sessions improved within two weeks.",
   },
@@ -786,7 +786,7 @@ export default function ProteinClub() {
   const [selectedGoal, setSelectedGoal] = useState("");
   const [videoOpen, setVideoOpen] = useState(false);
 
-  const primaryCtaTo = user ? "/protein-club/my-club" : "/protein-club/register";
+  const primaryCtaTo = user ? "/protein-club/my-club" : "/protein-club/join";
   const primaryCtaLabel = user ? "Open My Protein Club" : "Join Protein Club – FREE";
 
   // Match each goal against the goal/category/title fields in community data.
@@ -1223,7 +1223,7 @@ export default function ProteinClub() {
                     </div>
                   </div>
                   <span className="font-extrabold tabular-nums text-protein-green">
-                    {champ.points.toLocaleString()} pts
+                    {champ.coins.toLocaleString()} coins
                   </span>
                 </div>
               ))}
@@ -1335,11 +1335,11 @@ export default function ProteinClub() {
                 Open Web Dashboard <ArrowRight size={16} />
               </Link>
               <Link
-                to="/protein-club/leader-application"
+                to="/protein-club/ambassador"
                 className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
               >
                 <Award size={16} />
-                Apply to be Protein Leader
+                Apply to be Protein Ambassador
               </Link>
             </div>
           </div>
@@ -1545,7 +1545,7 @@ export default function ProteinClub() {
 //         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
 //           <div className={`${cardBase} bg-protein-peach/65 p-6 sm:p-7 lg:col-span-3`}><div className="flex items-center gap-2"><Gift className="text-protein-orange" size={25}/><h2 className={sectionHeading}>Rewards</h2></div><p className="mt-2 text-sm text-protein-charcoal/80 sm:text-base">Stay consistent, participate in challenges and earn Protein Coins and exclusive benefits.</p><Link to="/protein-club/rewards" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-protein-orange bg-white/80 px-4 py-3 text-sm font-bold text-protein-orange hover:bg-white">See Rewards <ArrowRight size={14}/></Link><div className="mt-3 flex items-center gap-2"><Coins className="text-protein-amber" size={34}/><span className="text-2xl font-black text-protein-orange">P</span></div></div>
 //           <div className={`${cardBase} p-6 sm:p-7 lg:col-span-4`}><div className="flex items-center gap-2"><Star className="text-protein-orange" size={25}/><h2 className={sectionHeading}>Success Stories</h2></div><p className="mt-2 text-sm text-protein-muted sm:text-base">Real people. Real journeys. See how the Protein Club is helping members build healthier, stronger lives.</p><div className="mt-4 grid grid-cols-2 gap-3">{stories.slice(0,2).map(s=><div key={s.name} className="rounded-2xl bg-protein-surface p-4"><p className="line-clamp-2 text-xs font-semibold leading-relaxed text-protein-charcoal/85">“{s.quote}”</p><p className="mt-2 text-xs font-extrabold text-protein-green">{s.name}</p></div>)}</div></div>
-//           <div className="relative overflow-hidden rounded-2xl border border-protein-border bg-white p-6 sm:p-7 lg:col-span-5"><div className="flex items-start gap-2"><Smartphone className="text-protein-green" size={24}/><div><h2 className={sectionHeading}>Download the EatProtein App</h2><p className="mt-2 text-sm text-protein-muted sm:text-base">Take your protein journey anywhere. Track protein, get meal plans, recipes and more.</p></div></div><div className="mt-5 flex flex-wrap items-center gap-4"><div className="flex flex-col gap-1"><Link to="/protein-club/my-club" className="rounded-xl bg-protein-charcoal px-4 py-3 text-xs font-bold text-white hover:bg-protein-dark">Open My Protein Club</Link><Link to="/protein-club/leader-application" className="rounded-xl border border-protein-border px-4 py-3 text-xs font-bold text-protein-green hover:bg-protein-soft">Apply as Protein Leader</Link></div><LocalAppQrSvg/><img src={clubImages.appPhones} alt="EatProtein app preview" className="h-32 w-auto max-w-[150px] object-contain" onError={e=>{e.currentTarget.style.display="none";}}/></div></div>
+//           <div className="relative overflow-hidden rounded-2xl border border-protein-border bg-white p-6 sm:p-7 lg:col-span-5"><div className="flex items-start gap-2"><Smartphone className="text-protein-green" size={24}/><div><h2 className={sectionHeading}>Download the EatProtein App</h2><p className="mt-2 text-sm text-protein-muted sm:text-base">Take your protein journey anywhere. Track protein, get meal plans, recipes and more.</p></div></div><div className="mt-5 flex flex-wrap items-center gap-4"><div className="flex flex-col gap-1"><Link to="/protein-club/my-club" className="rounded-xl bg-protein-charcoal px-4 py-3 text-xs font-bold text-white hover:bg-protein-dark">Open My Protein Club</Link><Link to="/protein-club/ambassador" className="rounded-xl border border-protein-border px-4 py-3 text-xs font-bold text-protein-green hover:bg-protein-soft">Apply as Protein Ambassador</Link></div><LocalAppQrSvg/><img src={clubImages.appPhones} alt="EatProtein app preview" className="h-32 w-auto max-w-[150px] object-contain" onError={e=>{e.currentTarget.style.display="none";}}/></div></div>
 //         </div>
 //       </section>
 //     </main>

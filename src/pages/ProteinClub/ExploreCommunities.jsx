@@ -392,7 +392,7 @@ export default function ExploreCommunities() {
                       {c.title}
                     </h2>
                     <p className="mt-1 text-xs font-semibold tabular-nums text-gray-500">
-                      {(c.membersCount || 0).toLocaleString()} members ·{" "}
+                      {(c.membersCount || 0).toLocaleString()} {c.membersCount === 1 ? "member" : "members"} ·{" "}
                       <span className="inline-flex items-center gap-0.5">
                         <MapPin size={12} /> {c.location || "India"}
                       </span>

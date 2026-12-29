@@ -10,6 +10,7 @@
  * `API:` with what it should do.
  */
 import {
+  clubImages,
   communities as seedCommunities,
   defaultChallenges,
   defaultEvents,
@@ -20,6 +21,7 @@ import {
   applyCommunityContent,
   fetchPublishedContent,
   leaderChallenges,
+  newCommunities,
   leaderEvents,
   leaderPostsFor,
 } from "./communityContentApi";
@@ -54,6 +56,13 @@ export const VALID_GOALS = [
   "Stay Active",
 ];
 
+export const VALID_INTERESTS = [
+  "Fitness & Health",
+  "Family Nutrition",
+  "Weight Management",
+  "Healthy Living",
+];
+
 export const VALID_DIETS = [
   "Veg",
   "Vegetarian",
@@ -68,7 +77,7 @@ export const VALID_DIETS = [
 const memberName = (user, profile) =>
   clampStr(profile?.displayName || user?.displayName || "Member", 80);
 
-/** Add points / coins / counters to a member's profile. */
+/** Add coins / counters to a member's profile. */
 function bumpProfile(state, uid, changes) {
   const entry = state.users[uid];
   if (!entry?.profile) return;
@@ -109,19 +118,29 @@ export function calculateProteinNeed({
 // ACCOUNT & PROFILE  (used by ProteinClubAuthContext)
 // =====================================================
 
-/** API: sign in (Google / OTP) and return the signed-in user. */
+// Demo only: a mobile number that already has an EatProtein account but has not
+// joined the Protein Club, to try the "existing user" flow. Remove with the API.
+const demoExistingAccounts = { "+919000000001": { displayName: "Demo Customer" } };
+
+/**
+ * API: sign in (Google / OTP) and return the signed-in user.
+ * `user.isNewUser` must be false for someone who already has an EatProtein
+ * account, so the join form does not ask for their name again.
+ */
 export async function authSignIn({ method = "google", phoneNumber = "" } = {}) {
   await wait(400);
   const uid = method === "phone" ? `phone_${phoneNumber.replace(/\D/g, "")}` : "demo_google_member";
+  const existing = method === "phone" ? demoExistingAccounts[phoneNumber] : null;
   updateStore((state) => {
     if (!state.users[uid]) {
       state.users[uid] = {
         user: {
           uid,
-          displayName: method === "phone" ? "" : "EatProtein Member",
+          displayName: existing?.displayName || (method === "phone" ? "" : "EatProtein Member"),
           email: method === "phone" ? "" : "member@example.com",
           phoneNumber: method === "phone" ? phoneNumber : "",
           photoURL: "",
+          isNewUser: !existing,
         },
         profile: null,
         privateInfo: null,
@@ -176,7 +195,6 @@ export async function saveUserProfile(uid, { profile = {}, privateInfo = {} }) {
       todayProtein: 0,
       todayProteinDate: todayStr(),
       streak: 0,
-      points: 0,
       coins: 0,
       rankBadge: "Protein Member",
       status: "active",
@@ -187,6 +205,7 @@ export async function saveUserProfile(uid, { profile = {}, privateInfo = {} }) {
     };
     entry.privateInfo = { uid, ...(entry.privateInfo || {}), ...privateInfo };
 
+    entry.user.isNewUser = false;
     if (profile.displayName) entry.user.displayName = profile.displayName;
     if (profile.photoURL) entry.user.photoURL = profile.photoURL;
   });
@@ -195,6 +214,21 @@ export async function saveUserProfile(uid, { profile = {}, privateInfo = {} }) {
 // =====================================================
 // COMMUNITIES & MEMBERSHIPS
 // =====================================================
+const goalImages = {
+  "Build Muscle": clubImages.buildMuscle,
+  "Family Nutrition": clubImages.family,
+  "Stay Active": clubImages.challengeDuo,
+};
+
+/** The site's own communities and the approved ones from Protein Ambassadors. */
+function allCommunities(published) {
+  const added = newCommunities(published).map((c) => ({
+    ...c,
+    heroImage: goalImages[published[c.id].profile?.goal] || clubImages.mealBowl,
+  }));
+  return [...seedCommunities, ...added];
+}
+
 function withCommunityCounts(state, community) {
   const counts = state.communityCounts[community.id] || {};
   return { ...community, ...counts };
@@ -205,7 +239,7 @@ export async function fetchCommunities() {
   await wait();
   const state = readStore();
   const published = await fetchPublishedContent();
-  return seedCommunities
+  return allCommunities(published)
     .filter((c) => c.status !== "paused")
     .map((c) => applyCommunityContent(withCommunityCounts(state, c), published))
     .sort((a, b) => (b.membersCount || 0) - (a.membersCount || 0));
@@ -215,10 +249,10 @@ export async function fetchCommunities() {
 export async function fetchCommunityBySlug(slug) {
   await wait();
   const state = readStore();
-  const found = seedCommunities.find((c) => c.slug === slug || c.id === slug);
-  if (!found) return null;
   // Approved leader changes (details, rules, challenges) from the Community API.
   const published = await fetchPublishedContent();
+  const found = allCommunities(published).find((c) => c.slug === slug || c.id === slug);
+  if (!found) return null;
   return applyCommunityContent(withCommunityCounts(state, found), published);
 }
 
@@ -328,7 +362,7 @@ export async function fetchRecentFeedPosts(limitCount = 6) {
   ].slice(0, limitCount);
 }
 
-/** API: publish a post (+50 points, +10 coins). */
+/** API: publish a post (+10 coins). */
 export async function createPost({
   communityId,
   communitySlug,
@@ -341,6 +375,7 @@ export async function createPost({
   pollOptions = [],
 }) {
   await wait();
+  const community = allCommunities(await fetchPublishedContent()).find((c) => c.id === communityId);
   const allowedCategories = ["Progress", "Questions", "Tips", "Recipes", "Workouts", "Poll"];
   const payload = {
     id: makeId("post"),
@@ -364,7 +399,6 @@ export async function createPost({
 
   updateStore((state) => {
     state.posts.push(payload);
-    const community = seedCommunities.find((c) => c.id === communityId);
     if (community) {
       const counts = withCommunityCounts(state, community);
       state.communityCounts[communityId] = {
@@ -372,7 +406,7 @@ export async function createPost({
         discussionsCount: Number(counts.discussionsCount || 0) + 1,
       };
     }
-    bumpProfile(state, user.uid, { points: 50, coins: 10 });
+    bumpProfile(state, user.uid, { coins: 10 });
   });
   return payload;
 }
@@ -400,7 +434,7 @@ export async function fetchCommentsByPost(postId) {
   return clone(readStore().comments[postId] || []);
 }
 
-/** API: add a comment or reply (+20 points). */
+/** API: add a comment or reply. */
 export async function addComment({ postId, user, profile, text, parentCommentId = "" }) {
   await wait();
   const commentData = {
@@ -418,7 +452,6 @@ export async function addComment({ postId, user, profile, text, parentCommentId 
     state.comments[postId] = [...(state.comments[postId] || []), commentData];
     const stored = state.posts.find((p) => p.id === postId);
     if (stored) stored.commentsCount = Number(stored.commentsCount || 0) + 1;
-    bumpProfile(state, user.uid, { points: 20 });
   });
   return commentData;
 }
@@ -499,15 +532,20 @@ export async function adminDeletePost(postId) {
 // CHALLENGES & PROGRESS
 // =====================================================
 
-/** API: active challenges. */
+/**
+ * API: active challenges, both EatProtein Club's own and the communities'.
+ * `communityId` / `communityName` are empty for EatProtein Club challenges.
+ */
 export async function fetchChallenges() {
   await wait();
   const state = readStore();
   const published = await fetchPublishedContent();
+  const communities = allCommunities(published).map((c) => applyCommunityContent(c, published));
   return [...defaultChallenges, ...leaderChallenges(published)]
     .filter((c) => c.status === "active")
     .map((c) => ({
       ...c,
+      communityName: communities.find((x) => x.id === c.communityId)?.shortTitle || "",
       participantsCount: state.challengeCounts[c.id] ?? c.participantsCount,
     }));
 }
@@ -519,14 +557,14 @@ export async function fetchChallengeParticipation(challengeId, uid) {
   return clone(readStore().participation[challengeId]?.[uid] || null);
 }
 
-/** API: challenge participants, most points first. */
+/** API: challenge participants, most coins earned first. */
 export async function fetchChallengeLeaderboard(challengeId) {
   await wait(100);
   const rows = Object.values(readStore().participation[challengeId] || {});
-  return clone(rows).sort((a, b) => (b.pointsEarned || 0) - (a.pointsEarned || 0));
+  return clone(rows).sort((a, b) => (b.coinsEarned || 0) - (a.coinsEarned || 0));
 }
 
-/** API: join a challenge (+100 points, +25 coins). */
+/** API: join a challenge (+25 coins). */
 export async function joinChallenge({ challengeId, user, profile }) {
   await wait();
   let data = null;
@@ -544,7 +582,6 @@ export async function joinChallenge({ challengeId, user, profile }) {
       currentDay: 1,
       completedDays: [],
       streak: 0,
-      pointsEarned: 100,
       coinsEarned: 25,
       status: "in_progress",
       joinedAt: new Date().toISOString(),
@@ -555,7 +592,7 @@ export async function joinChallenge({ challengeId, user, profile }) {
     const current = state.challengeCounts[challengeId] ?? seed?.participantsCount ?? 0;
     state.challengeCounts[challengeId] = Number(current) + 1;
 
-    bumpProfile(state, user.uid, { points: 100, coins: 25, activeChallengesCount: 1 });
+    bumpProfile(state, user.uid, { coins: 25, activeChallengesCount: 1 });
   });
   return clone(data);
 }
@@ -576,7 +613,6 @@ export async function completeChallengeDay({ challengeId, dayNumber, user }) {
 
     const newStreak = Number(existing.streak || 0) + 1;
     const isStreakBonus = newStreak % 7 === 0;
-    const pointsAward = dayNumber === 21 || isStreakBonus ? 500 : 100;
     const coinsAward = dayNumber === 21 || isStreakBonus ? 100 : 30;
     const completedDays = [...prevDays, dayNumber].sort((a, b) => a - b);
 
@@ -584,16 +620,15 @@ export async function completeChallengeDay({ challengeId, dayNumber, user }) {
       currentDay: Math.min(21, Math.max(Number(existing.currentDay || 1), dayNumber + 1)),
       completedDays,
       streak: newStreak,
-      pointsEarned: Number(existing.pointsEarned || 0) + pointsAward,
       coinsEarned: Number(existing.coinsEarned || 0) + coinsAward,
       status: completedDays.length >= 21 ? "completed" : "in_progress",
     });
 
-    bumpProfile(state, user.uid, { points: pointsAward, coins: coinsAward });
+    bumpProfile(state, user.uid, { coins: coinsAward });
     const profile = state.users[user.uid]?.profile;
     if (profile) profile.streak = Math.max(Number(profile.streak || 0), newStreak);
 
-    result = { ...existing, pointsAward, coinsAward, isStreakBonus };
+    result = { ...existing, coinsAward, isStreakBonus };
   });
   return clone(result);
 }
@@ -602,7 +637,7 @@ export async function completeChallengeDay({ challengeId, dayNumber, user }) {
 // DAILY PROTEIN LOGGING
 // =====================================================
 
-/** API: log a meal's protein (+20 points, +10 coins). */
+/** API: log a meal's protein (+10 coins). */
 export async function logProteinIntake({ user, profile, mealName, proteinGrams, notes = "" }) {
   await wait();
   const grams = Math.max(1, Math.min(250, Math.round(Number(proteinGrams) || 15)));
@@ -624,7 +659,7 @@ export async function logProteinIntake({ user, profile, mealName, proteinGrams, 
       stored.todayProtein = newTodayTotal;
       stored.todayProteinDate = todayStr();
     }
-    bumpProfile(state, user.uid, { points: 20, coins: 10 });
+    bumpProfile(state, user.uid, { coins: 10 });
   });
   return { logData, newTodayTotal };
 }
@@ -640,7 +675,7 @@ export async function fetchProteinLogs(uid) {
 // LEADERBOARD & REWARDS
 // =====================================================
 
-/** API: members ranked by points. */
+/** API: members ranked by their Protein Coins balance. */
 export async function fetchLeaderboardUsers() {
   await wait();
   return Object.values(readStore().users)
@@ -650,11 +685,11 @@ export async function fetchLeaderboardUsers() {
       uid: profile.uid,
       displayName: profile.displayName,
       location: profile.location,
-      points: Number(profile.points || 0),
+      coins: Number(profile.coins || 0),
       streak: Number(profile.streak || 0),
       rankBadge: profile.rankBadge,
     }))
-    .sort((a, b) => b.points - a.points);
+    .sort((a, b) => b.coins - a.coins);
 }
 
 /** API: rewards that can be redeemed with coins. */
@@ -705,7 +740,7 @@ export async function fetchEvents() {
   await wait();
   const state = readStore();
   const published = await fetchPublishedContent();
-  return [...defaultEvents, ...leaderEvents(published, seedCommunities)]
+  return [...defaultEvents, ...leaderEvents(published, allCommunities(published).map((c) => applyCommunityContent(c, published)))]
     .filter((e) => e.status === "upcoming")
     .map((e) => ({ ...e, rsvpCount: state.eventCounts[e.id] ?? e.rsvpCount }));
 }
@@ -737,7 +772,7 @@ export async function fetchUserRsvpIds(uid) {
 }
 
 // =====================================================
-// SUGGESTIONS & LEADER APPLICATIONS
+// SUGGESTIONS
 // =====================================================
 
 /** API: suggest a new community for admin review. */
@@ -754,27 +789,6 @@ export async function submitCommunitySuggestion({ user, data }) {
       diet: clampStr(data.diet || "Any", 40),
       reason: clampStr(data.reason, 1000),
       useCase: clampStr(data.useCase || "", 1000),
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    });
-  });
-  return id;
-}
-
-/** API: apply to become a Protein Leader. */
-export async function submitLeaderApplication({ user, data }) {
-  await wait(400);
-  const id = makeId("ldr");
-  updateStore((state) => {
-    state.leaderApplications.push({
-      id,
-      uid: user.uid,
-      fullName: clampStr(data.fullName, 100),
-      city: clampStr(data.city, 80),
-      occupation: clampStr(data.occupation, 80),
-      experience: clampStr(data.experience || "", 300),
-      interest: clampStr(data.interest, 120),
-      reason: clampStr(data.reason, 1500),
       status: "pending",
       createdAt: new Date().toISOString(),
     });

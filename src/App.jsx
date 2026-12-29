@@ -25,7 +25,8 @@ const SellerMarketingConsent = lazyWithRetry(() => import("./pages/SellerMarketi
 
 // Protein Club module (main page + sub pages in pages/ProteinClub/)
 const ProteinClub = lazyWithRetry(() => import("./pages/ProteinClub.jsx"));
-const ProteinClubAuth = lazyWithRetry(() => import("./pages/ProteinClub/ProteinClubAuth"));
+const JoinClub = lazyWithRetry(() => import("./pages/ProteinClub/JoinClub"));
+const EditProfile = lazyWithRetry(() => import("./pages/ProteinClub/EditProfile"));
 const ProteinGoal = lazyWithRetry(() => import("./pages/ProteinClub/ProteinGoal"));
 const ExploreCommunities = lazyWithRetry(() => import("./pages/ProteinClub/ExploreCommunities"));
 const CommunityDetails = lazyWithRetry(() => import("./pages/ProteinClub/CommunityDetails"));
@@ -35,7 +36,8 @@ const EventsResources = lazyWithRetry(() => import("./pages/ProteinClub/EventsRe
 const MyProteinClub = lazyWithRetry(() => import("./pages/ProteinClub/MyProteinClub"));
 const ProteinClubDashboard = lazyWithRetry(() => import("./pages/ProteinClub/ProteinClubDashboard"));
 const SuggestCommunity = lazyWithRetry(() => import("./pages/ProteinClub/SuggestCommunity"));
-const ProteinLeaderApplication = lazyWithRetry(() => import("./pages/ProteinClub/ProteinLeaderApplication"));
+const ProteinAmbassador = lazyWithRetry(() => import("./pages/ProteinClub/ProteinAmbassador"));
+const AmbassadorApply = lazyWithRetry(() => import("./pages/ProteinClub/AmbassadorApply"));
 const FamilyHealthGame = lazyWithRetry(() => import("./pages/ProteinClub/FamilyHealthGame"));
 const KitCheckout = lazyWithRetry(() => import("./pages/ProteinClub/KitCheckout"));
 const KitOrderList = lazyWithRetry(() => import("./pages/ProteinClub/KitOrders").then((m) => ({ default: m.KitOrderList })));
@@ -156,17 +158,22 @@ import { ProteinClubAuthProvider } from "./context/ProteinClubAuthContext";
 
           {/* Protein Club */}
           <Route path="/protein-club" element={<ProteinClub />} />
-          <Route path="/protein-club/login" element={<ProteinClubAuth />} />
-          <Route path="/protein-club/register" element={<ProteinClubAuth />} />
+          <Route path="/protein-club/login" element={<JoinClub step="signin" />} />
+          <Route path="/protein-club/register" element={<JoinClub step="signin" />} />
+          <Route path="/protein-club/join" element={<JoinClub step="start" />} />
+          <Route path="/protein-club/join/details" element={<JoinClub step="details" />} />
+          <Route path="/protein-club/join/welcome" element={<JoinClub step="welcome" />} />
+          <Route path="/protein-club/profile" element={<EditProfile />} />
           <Route path="/protein-club/goal" element={<ProteinGoal />} />
           <Route path="/protein-club/communities" element={<ExploreCommunities />} />
           <Route path="/protein-club/explore-communities" element={<ExploreCommunities />} />
           <Route path="/protein-club/community/:slug" element={<CommunityDetails />} />
           <Route path="/protein-club/challenges" element={<ProteinChallenge />} />
           <Route path="/protein-club/21-day-protein-challenge" element={<ProteinChallenge />} />
-          <Route path="/protein-club/leaderboard" element={<LeaderboardRewards defaultTab="leaderboard" />} />
-          <Route path="/protein-club/rewards" element={<LeaderboardRewards defaultTab="rewards" />} />
-          <Route path="/protein-club/leaderboard-rewards" element={<LeaderboardRewards defaultTab="leaderboard" />} />
+          <Route path="/protein-club/leaderboard" element={<LeaderboardRewards activeTab="leaderboard" />} />
+          <Route path="/protein-club/rewards" element={<LeaderboardRewards activeTab="rewards" />} />
+          <Route path="/protein-club/how-coins-work" element={<LeaderboardRewards activeTab="rules" />} />
+          <Route path="/protein-club/leaderboard-rewards" element={<LeaderboardRewards activeTab="leaderboard" />} />
           <Route path="/protein-club/events" element={<EventsResources mode="events" />} />
           <Route path="/protein-club/resources" element={<EventsResources mode="resources" />} />
           <Route path="/protein-club/my-club" element={<MyProteinClub />} />
@@ -179,7 +186,9 @@ import { ProteinClubAuthProvider } from "./context/ProteinClubAuthContext";
             }
           />
           <Route path="/protein-club/suggest-community" element={<SuggestCommunity />} />
-          <Route path="/protein-club/leader-application" element={<ProteinLeaderApplication />} />
+          <Route path="/protein-club/ambassador" element={<ProteinAmbassador />} />
+          <Route path="/protein-club/ambassador/apply" element={<AmbassadorApply />} />
+          <Route path="/protein-club/leader-application" element={<Navigate to="/protein-club/ambassador" replace />} />
           <Route path="/protein-club/family-game" element={<FamilyHealthGame />} />
           <Route path="/protein-club/checkout/family-kit" element={<KitCheckout />} />
           <Route path="/protein-club/orders" element={<KitOrderList />} />

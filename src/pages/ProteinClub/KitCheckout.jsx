@@ -323,7 +323,7 @@ export default function KitCheckout() {
             </div>
             <div className="flex items-start gap-3 rounded-2xl bg-white p-4 text-xs text-protein-muted ring-1 ring-protein-border">
               <Truck size={18} className="shrink-0 text-protein-green" />
-              <span>Delivered in 3–5 working days. Track it any time under <b className="text-protein-dark">Order History</b> in your Protein Club. Scan the QR code inside the box to start the family game.</span>
+              <span>Delivered in 3–5 working days. Track it any time under <b className="text-protein-dark">Family Kit</b> in your Protein Club. Scan the QR code inside the box to start the family game.</span>
             </div>
           </aside>
         </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   BookOpen,
@@ -14,7 +14,6 @@ import {
   Info,
   Lock,
   Sparkles,
-  Star,
   Target,
   Trophy,
   Users,
@@ -34,12 +33,19 @@ import {
   defaultChampions,
 } from "./data/communities";
 
+const youTubeId = (url = "") =>
+  url.match(/^https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?:[?&#/]|$)/i)?.[1] || "";
+
 export default function ProteinChallenge() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, profile, refreshProfile, showToast } = useProteinClubAuth();
 
   const [challenges, setChallenges] = useState([]);
-  const [activeChallengeId, setActiveChallengeId] = useState("21-day-protein-challenge");
+  const [activeChallengeId, setActiveChallengeId] = useState(
+    // My Protein Club links to one challenge with ?challenge=<id>.
+    () => searchParams.get("challenge") || "21-day-protein-challenge"
+  );
   const [participation, setParticipation] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [selectedDay, setSelectedDay] = useState(1);
@@ -61,7 +67,6 @@ export default function ProteinChallenge() {
           subtitle: "Build a consistent protein habit for a stronger, fitter and healthier you.",
           durationDays: 21,
           participantsCount: 12480,
-          rewardPoints: 100,
           rewardCoins: 50,
           _seededFallback: true,
         };
@@ -110,7 +115,6 @@ export default function ProteinChallenge() {
         subtitle: "Build a consistent protein habit for a stronger, fitter and healthier you.",
         durationDays: 21,
         participantsCount: 12480,
-        rewardPoints: 100,
         rewardCoins: 50,
       },
     [challenges, activeChallengeId]
@@ -125,18 +129,19 @@ export default function ProteinChallenge() {
   const completedCount = completedDays.length;
   const progressPercent = Math.round((completedCount / durationDays) * 100);
   const streak = Number(participation?.streak || 0);
-  const pointsEarned = Number(participation?.pointsEarned || 0);
+  const coinsEarned = Number(participation?.coinsEarned || 0);
   const challengeStatus = participation
     ? completedCount >= durationDays
       ? "Completed"
       : "In Progress"
     : "Not Joined";
 
+  // Community leaders write their own days; EatProtein challenges use the standard ones.
+  const leaderDays = activeChallenge.days?.length ? activeChallenge.days : null;
+  const challengeDays = leaderDays || defaultChallengeDays;
   const selectedDayInfo = useMemo(
-    () =>
-      defaultChallengeDays.find((d) => d.day === selectedDay) ||
-      defaultChallengeDays[0],
-    [selectedDay]
+    () => challengeDays.find((d) => d.day === selectedDay) || challengeDays[0],
+    [challengeDays, selectedDay]
   );
 
   const isSelectedDayCompleted = completedDays.includes(selectedDay);
@@ -159,7 +164,7 @@ export default function ProteinChallenge() {
         uid: c.uid,
         displayName: c.displayName,
         days: c.streak || 19,
-        pointsEarned: c.points,
+        coinsEarned: c.coins,
       });
     });
     leaderboard.forEach((row) => {
@@ -167,11 +172,11 @@ export default function ProteinChallenge() {
         uid: row.uid,
         displayName: row.displayName || "Member",
         days: Array.isArray(row.completedDays) ? row.completedDays.length : row.currentDay || 1,
-        pointsEarned: Number(row.pointsEarned || 0),
+        coinsEarned: Number(row.coinsEarned || 0),
       });
     });
     return Array.from(map.values())
-      .sort((a, b) => b.pointsEarned - a.pointsEarned)
+      .sort((a, b) => b.coinsEarned - a.coinsEarned)
       .slice(0, 5);
   }, [leaderboard]);
 
@@ -204,7 +209,7 @@ export default function ProteinChallenge() {
         )
       );
       await refreshProfile();
-      showToast("Joined challenge! +100 Protein Points & +25 Coins awarded.");
+      showToast("Joined challenge! +25 Coins awarded.");
     } catch (err) {
       showToast(err?.message || "Could not join challenge.", "error");
     } finally {
@@ -250,9 +255,9 @@ export default function ProteinChallenge() {
       });
       setParticipation(res);
       await refreshProfile();
-      const bonusMsg = res.isStreakBonus ? " (+500 Streak Bonus!)" : "";
+      const bonusMsg = res.isStreakBonus ? " (Streak bonus!)" : "";
       showToast(
-        `Day ${selectedDay} completed! +${res.pointsAward || 100} Points & +${res.coinsAward || 30} Coins${bonusMsg}`
+        `Day ${selectedDay} completed! +${res.coinsAward || 30} Coins${bonusMsg}`
       );
       if (selectedDay < durationDays) {
         setSelectedDay(selectedDay + 1);
@@ -266,7 +271,7 @@ export default function ProteinChallenge() {
     }
   };
 
-  const dayList = defaultChallengeDays.slice(0, durationDays);
+  const dayList = challengeDays.slice(0, durationDays);
 
   return (
     <ProteinClubLayout
@@ -276,23 +281,46 @@ export default function ProteinChallenge() {
       ]}
     >
       <div className="space-y-5">
-        {/* Challenge Switcher when multiple active challenges exist */}
+        {/* Every challenge: EatProtein Club's own, then the communities' */}
         {challenges.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {challenges.map((ch) => (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => setActiveChallengeId(ch.id)}
-                className={`tap-target rounded-full px-4 py-1.5 text-xs font-bold transition ${
-                  ch.id === activeChallenge.id
-                    ? "bg-protein-dark text-white shadow-sm"
-                    : "border border-gray-200 bg-white text-gray-700 hover:border-theme-border-strong"
-                }`}
-              >
-                {ch.title} ({ch.durationDays || 21} Days)
-              </button>
-            ))}
+          <div className="space-y-4 rounded-3xl border border-theme-border bg-white p-5 shadow-sm">
+            {[
+              { title: "EatProtein Club Challenges", list: challenges.filter((c) => !c.communityId) },
+              { title: "Community Challenges", list: challenges.filter((c) => c.communityId) },
+            ]
+              .filter((group) => group.list.length > 0)
+              .map((group) => (
+                <section key={group.title}>
+                  <h2 className="text-base font-bold text-protein-dark">{group.title}</h2>
+                  <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                    {group.list.map((ch) => {
+                      const active = ch.id === activeChallenge.id;
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            setActiveChallengeId(ch.id);
+                            setCheckedTasksByDay({});
+                          }}
+                          className={`rounded-2xl border px-4 py-3 text-left transition ${
+                            active
+                              ? "border-protein-dark bg-protein-dark text-white shadow-sm"
+                              : "border-theme-border bg-protein-surface text-gray-900 hover:border-theme-border-strong"
+                          }`}
+                        >
+                          <span className="block text-sm font-bold">{ch.title}</span>
+                          <span className={`mt-0.5 block text-xs ${active ? "text-white/85" : "text-gray-600"}`}>
+                            {ch.durationDays || 21} days
+                            {ch.communityName ? ` · ${ch.communityName}` : ""}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
           </div>
         )}
 
@@ -305,7 +333,7 @@ export default function ProteinChallenge() {
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white/80">
                     <Sparkles size={13} />
-                    Protein Club Challenge
+                    {activeChallenge.communityName ? `${activeChallenge.communityName} Community Challenge` : "EatProtein Club Challenge"}
                   </span>
                   <h1 className="mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
                     {activeChallenge.title}
@@ -325,7 +353,7 @@ export default function ProteinChallenge() {
                     </span>
                     <span className="inline-flex items-center gap-1.5 tabular-nums">
                       <Users size={14} className="text-white/75" />
-                      {Number(activeChallenge.participantsCount || 12480).toLocaleString()} participants
+                      {Number(activeChallenge.participantsCount || 0).toLocaleString()} participants
                     </span>
                   </div>
                 </div>
@@ -392,12 +420,12 @@ export default function ProteinChallenge() {
 
               <div className="flex items-center gap-2.5 sm:border-r sm:border-gray-100 sm:px-2">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
-                  <Star size={19} />
+                  <Coins size={19} />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold text-gray-500">Protein Points</p>
+                  <p className="text-xs font-semibold text-gray-500">Coins Earned</p>
                   <p className="text-base font-extrabold text-protein-dark tabular-nums">
-                    {pointsEarned.toLocaleString()} pts
+                    {coinsEarned.toLocaleString()}
                   </p>
                 </div>
               </div>
@@ -540,7 +568,7 @@ export default function ProteinChallenge() {
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-xl bg-protein-soft px-3 py-1.5 text-xs font-extrabold text-protein-green tabular-nums">
                   <Coins size={14} />
-                  +{selectedDayInfo.points} Protein Points
+                  +{selectedDayInfo.coins} Protein Coins
                 </span>
               </div>
 
@@ -635,6 +663,29 @@ export default function ProteinChallenge() {
     >
       Your browser does not support the video tag.
     </video> */}
+    {youTubeId(selectedDayInfo.video) ? (
+      <iframe
+        key={`${activeChallenge.id}-${selectedDay}`}
+        src={`https://www.youtube-nocookie.com/embed/${youTubeId(selectedDayInfo.video)}`}
+        title={selectedDayInfo.title}
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        className="aspect-video w-full border-0"
+      />
+    ) : leaderDays ? (
+      <video
+        key={`${activeChallenge.id}-${selectedDay}`}
+        src={selectedDayInfo.video}
+        poster={clubImages.challengeDuo}
+        controls
+        playsInline
+        preload="metadata"
+        className="aspect-video h-auto w-full object-contain"
+      >
+        Your browser does not support the video tag.
+      </video>
+    ) : (
     <video
   key={selectedDay}
   src={selectedDayInfo.video}
@@ -658,6 +709,7 @@ export default function ProteinChallenge() {
 >
   Your browser does not support the video tag.
 </video>
+    )}
   </div>
 
   {/* Right: Existing Day Challenge Content */}
@@ -754,8 +806,8 @@ export default function ProteinChallenge() {
               <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-gray-700">
                 {[
                   "Challenge duration: 21 consistent days.",
-                  "Complete the daily task to earn +100 Protein Points.",
-                  "Reach 7-day & 14-day streaks for +500 bonus points.",
+                  "Complete the daily task to earn +30 Protein Coins.",
+                  "Reach 7-day & 14-day streaks to earn +100 Coins that day.",
                   "Share meal updates in your community to stay accountable.",
                   "Be respectful and supportive to fellow challengers.",
                 ].map((rule) => (
@@ -816,7 +868,7 @@ export default function ProteinChallenge() {
                       </div>
                     </div>
                     <span className="shrink-0 text-xs font-extrabold text-protein-green tabular-nums">
-                      {member.pointsEarned.toLocaleString()} pts
+                      {member.coinsEarned.toLocaleString()} coins
                     </span>
                   </div>
                 ))}

@@ -6,6 +6,7 @@ import {
   Trophy,
   BarChart3,
   Gift,
+  Info,
   CalendarDays,
   BookOpen,
   Package,
@@ -25,9 +26,10 @@ const sidebarLinks = [
   { label: "Challenges", to: "/protein-club/challenges", icon: Trophy, match: ["/protein-club/challenges", "/protein-club/21-day-protein-challenge"] },
   { label: "Leaderboard", to: "/protein-club/leaderboard", icon: BarChart3, match: ["/protein-club/leaderboard", "/protein-club/leaderboard-rewards"] },
   { label: "Rewards", to: "/protein-club/rewards", icon: Gift, match: ["/protein-club/rewards"] },
+  { label: "How Coins Work", to: "/protein-club/how-coins-work", icon: Info, match: ["/protein-club/how-coins-work"] },
   { label: "Events & Webinars", to: "/protein-club/events", icon: CalendarDays, match: ["/protein-club/events"] },
   { label: "Resources", to: "/protein-club/resources", icon: BookOpen, match: ["/protein-club/resources"] },
-  { label: "Order History", to: "/protein-club/orders", icon: Package, match: ["/protein-club/orders"] },
+  { label: "Family Kit", to: "/protein-club/orders", icon: Package, match: ["/protein-club/orders"] },
 ];
 
 export default function ProteinClubLayout({
@@ -159,7 +161,7 @@ export default function ProteinClubLayout({
                 </span>
               ) : (
                 <Link
-                  to="/protein-club/register"
+                  to="/protein-club/join"
                   className="tap-target rounded-[14px] bg-protein-green px-3 py-1 text-xs font-bold text-white"
                 >
                   Join Free

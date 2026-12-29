@@ -551,7 +551,7 @@ function SuggestCommunity() {
               </div>
             </InfoCard>
 
-            {/* Protein Leader */}
+            {/* Protein Ambassador */}
             <InfoCard className="bg-theme-surface-alt">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
@@ -563,14 +563,14 @@ function SuggestCommunity() {
                   </div>
 
                   <p className="text-base leading-relaxed text-gray-800">
-                    If your suggested community is approved, you can also apply to become its Protein Leader and help grow it!
+                    If your suggested community is approved, you can also apply to become its Protein Ambassador and help grow it!
                   </p>
 
                   <Link
-                    to="/protein-club/leader-application"
+                    to="/protein-club/ambassador"
                     className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-theme-primary bg-white px-4 py-2.5 text-sm font-bold text-theme-primary-dark transition hover:bg-theme-surface-alt sm:w-auto"
                   >
-                    Apply to be Protein Leader
+                    Apply to be Protein Ambassador
                     <ArrowRight size={17} />
                   </Link>
                 </div>

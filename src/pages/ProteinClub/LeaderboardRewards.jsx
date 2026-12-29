@@ -4,19 +4,17 @@ import {
   ArrowRight,
   Award,
   Check,
-  CheckCircle2,
   Coins,
   Copy,
   Crown,
   Flame,
-  Gift,
-  Info,
   Medal,
   Tag,
   Trophy,
   Users,
 } from "lucide-react";
 import ProteinClubLayout from "../../components/ProteinClub/ProteinClubLayout";
+import CoinFlow from "../../components/ProteinClub/CoinFlow";
 import { useProteinClubAuth } from "../../context/ProteinClubAuthContext";
 import {
   fetchLeaderboardUsers,
@@ -26,16 +24,19 @@ import {
 } from "../../services/proteinClubService";
 import {
   defaultChampions,
-  pointScoringRules,
+  coinEarningRules,
 } from "./data/communities";
 
-export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
+// Each view has its own route and sidebar link (see ProteinClubLayout.jsx).
+const PAGE_TITLES = {
+  leaderboard: { crumb: "Leaderboard", heading: "Leaderboard" },
+  rewards: { crumb: "Rewards", heading: "Protein Coins & Rewards" },
+  rules: { crumb: "How Coins Work", heading: "How Coins Work" },
+};
+
+export default function LeaderboardRewards({ activeTab = "leaderboard" }) {
   const navigate = useNavigate();
   const { user, profile, refreshProfile, showToast } = useProteinClubAuth();
-
-  const [tabOverride, setTabOverride] = useState(null);
-  const activeTab = tabOverride?.defaultTab === defaultTab ? tabOverride.value : defaultTab;
-  const setActiveTab = (value) => setTabOverride({ defaultTab, value });
 
   const [period, setPeriod] = useState("This Week");
   const [liveUsers, setLiveUsers] = useState([]);
@@ -76,7 +77,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
         uid: c.uid,
         displayName: c.displayName,
         location: c.location,
-        points: c.points,
+        coins: c.coins,
         streak: c.streak,
         rankBadge: c.rankBadge,
       });
@@ -87,7 +88,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
         uid: u.uid || u.id,
         displayName: u.displayName || "Member",
         location: u.location || "India",
-        points: Number(u.points || 0),
+        coins: Number(u.coins || 0),
         streak: Number(u.streak || 0),
         rankBadge: u.rankBadge || "Member",
       });
@@ -98,7 +99,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
         uid: user.uid,
         displayName: profile.displayName || user.displayName || "You",
         location: profile.location || "India",
-        points: Number(profile.points || 0),
+        coins: Number(profile.coins || 0),
         streak: Number(profile.streak || 0),
         rankBadge: profile.rankBadge || "Member",
         isCurrentUser: true,
@@ -109,12 +110,12 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
     return Array.from(map.values())
       .map((entry) => ({
         ...entry,
-        displayPoints:
+        displayCoins:
           entry.isCurrentUser || period === "This Week"
-            ? entry.points
-            : Math.round(entry.points * factor),
+            ? entry.coins
+            : Math.round(entry.coins * factor),
       }))
-      .sort((a, b) => b.displayPoints - a.displayPoints);
+      .sort((a, b) => b.displayCoins - a.displayCoins);
   }, [liveUsers, period, profile, user]);
 
   const userRank = useMemo(() => {
@@ -124,7 +125,6 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
   }, [mergedLeaderboard, user]);
 
   const userCoins = Number(profile?.coins || 0);
-  const userPoints = Number(profile?.points || 0);
   const userStreak = Number(profile?.streak || 0);
 
   const handleRedeem = async (reward) => {
@@ -167,7 +167,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
   return (
     <ProteinClubLayout
       breadcrumbs={[
-        { label: activeTab === "rewards" ? "Rewards & Coins" : "Leaderboard" },
+        { label: PAGE_TITLES[activeTab].crumb },
       ]}
     >
       <div className="space-y-5">
@@ -180,12 +180,10 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                 Protein Club Recognition
               </span>
               <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-protein-dark sm:text-3xl">
-                {activeTab === "rewards"
-                  ? "Protein Coins & Rewards"
-                  : "Leaderboard & Rewards"}
+                {PAGE_TITLES[activeTab].heading}
               </h1>
               <p className="mt-1 max-w-2xl text-sm text-gray-700">
-                Rankings reward consistency, challenge completion, daily protein tracking, and helpful community posts — never extreme quantities.
+                Rankings are based on Protein Coins, earned through challenge completion, daily protein tracking, and helpful community posts — never extreme quantities.
               </p>
             </div>
 
@@ -201,33 +199,6 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
               </div>
             </div>
           </div>
-
-          {/* Primary Tabs */}
-          <div className="mt-5 flex flex-wrap gap-2">
-            {[
-              { id: "leaderboard", label: "Leaderboard", icon: Trophy },
-              { id: "rewards", label: "Rewards & Coins", icon: Gift },
-              { id: "rules", label: "How Points Work", icon: Info },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-[14px] px-5 py-2 text-sm font-bold transition ${
-                    isActive
-                      ? "bg-protein-green text-white shadow-sm"
-                      : "bg-white text-gray-700 hover:bg-theme-surface-alt"
-                  }`}
-                >
-                  <Icon size={16} />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
         </section>
 
         {/* Main 2-Column Content */}
@@ -241,7 +212,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                       {period}’s Protein Champions
                     </h2>
                     <p className="mt-0.5 text-xs text-gray-500">
-                      Ranked by healthy engagement, challenge streaks, and community contributions.
+                      Ranked by Protein Coins balance.
                     </p>
                   </div>
                   <select
@@ -290,7 +261,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                         </h3>
                         <p className="text-xs text-gray-500">{person.location}</p>
                         <p className="mt-2 text-lg font-black text-protein-green tabular-nums">
-                          {person.displayPoints.toLocaleString()} pts
+                          {person.displayCoins.toLocaleString()} coins
                         </p>
                       </div>
                     ))}
@@ -303,7 +274,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                     <span>Rank</span>
                     <span>Member</span>
                     <span className="hidden sm:block">Streak / Badge</span>
-                    <span className="text-right">Points</span>
+                    <span className="text-right">Coins</span>
                   </div>
 
                   {loading ? (
@@ -346,7 +317,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                             </p>
                           </div>
                           <span className="text-right font-extrabold text-protein-green tabular-nums">
-                            {member.displayPoints.toLocaleString()} pts
+                            {member.displayCoins.toLocaleString()} coins
                           </span>
                         </div>
                       ))}
@@ -368,7 +339,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                       {userCoins.toLocaleString()} Protein Coins
                     </h2>
                     <p className="mt-1 text-xs text-gray-700">
-                      Earn coins by completing challenge days, logging daily protein, and helping community members.
+                      Earn coins by completing challenge days, logging daily protein, and posting in your communities.
                     </p>
                   </div>
                   <Link
@@ -476,33 +447,7 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
               </div>
             )}
 
-            {activeTab === "rules" && (
-              <section className="rounded-2xl border border-theme-border bg-white p-5 shadow-sm">
-                <h2 className="text-xl font-semibold text-protein-dark">
-                  How to Earn Protein Points & Coins
-                </h2>
-                <p className="mt-1 text-sm text-gray-600">
-                  Healthy habits and community helpfulness drive your ranking.
-                </p>
-
-                <div className="mt-4 divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-100">
-                  {pointScoringRules.map((rule) => (
-                    <div
-                      key={rule.action}
-                      className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                    >
-                      <span className="flex items-center gap-2 font-semibold text-gray-800">
-                        <CheckCircle2 size={16} className="text-protein-green" />
-                        {rule.action}
-                      </span>
-                      <span className="rounded-full bg-protein-soft px-3 py-1 text-xs font-extrabold text-protein-green tabular-nums">
-                        {rule.points}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
+            {activeTab === "rules" && <CoinFlow rewards={rewards} />}
           </div>
 
           {/* RIGHT RAIL */}
@@ -529,9 +474,9 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
                       </p>
                     </div>
                     <div className="rounded-xl bg-protein-surface p-3 text-center">
-                      <p className="text-xs font-semibold text-gray-500">Total Points</p>
+                      <p className="text-xs font-semibold text-gray-500">My Coins</p>
                       <p className="mt-1 text-2xl font-black text-protein-green tabular-nums">
-                        {userPoints.toLocaleString()}
+                        {userCoins.toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -553,10 +498,10 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
               ) : (
                 <div className="mt-4">
                   <p className="text-xs leading-relaxed text-gray-600">
-                    Sign in to track your rank, collect Protein Points, and redeem Protein Coins.
+                    Sign in to track your rank and earn and redeem Protein Coins.
                   </p>
                   <Link
-                    to="/protein-club/register"
+                    to="/protein-club/join"
                     className="ep-btn-sm ep-btn-primary mt-3 w-full"
                   >
                     Join Protein Club – FREE
@@ -569,34 +514,34 @@ export default function LeaderboardRewards({ defaultTab = "leaderboard" }) {
             <div className="rounded-2xl border border-theme-border bg-white p-5 shadow-sm">
               <h3 className="flex items-center gap-2 text-base font-semibold text-protein-dark">
                 <Users size={18} className="text-protein-green" />
-                Earn Points Daily
+                Earn Coins Daily
               </h3>
               <div className="mt-3 space-y-2">
-                {pointScoringRules.map((rule) => (
+                {coinEarningRules.map((rule) => (
                   <div
                     key={rule.action}
                     className="flex items-center justify-between gap-2 rounded-xl bg-protein-surface px-3 py-2 text-xs"
                   >
                     <span className="font-medium text-gray-700">{rule.action}</span>
                     <span className="shrink-0 font-extrabold text-protein-green tabular-nums">
-                      {rule.points}
+                      {rule.coins}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Become a Protein Leader */}
+            {/* Become a Protein Ambassador */}
             <div className="rounded-2xl border border-theme-border bg-theme-surface p-5 shadow-sm">
               <div className="flex items-center gap-2 text-base font-extrabold text-protein-dark">
                 <Crown size={19} className="text-amber-500" />
-                Become a Protein Leader
+                Become a Protein Ambassador
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-gray-600">
-                Lead a regional or goal-based EatProtein community and unlock exclusive leader rewards.
+                Lead a regional or goal-based EatProtein community and unlock exclusive ambassador rewards.
               </p>
               <Link
-                to="/protein-club/leader-application"
+                to="/protein-club/ambassador"
                 className="ep-btn-sm ep-btn-teal mt-3 w-full"
               >
                 Apply Now
