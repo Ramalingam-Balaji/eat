@@ -403,6 +403,12 @@ textarea {
   outline: 2px solid rgb(var(--theme-primary));
   outline-offset: 2px;
 }
+/* Fields that show focus on their own card instead (calculator inputs). */
+.no-focus-ring:focus,
+.no-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 
 @media (pointer: coarse) {
   /* Bigger invisible tap area for small links and buttons (.tap-target).

@@ -150,7 +150,7 @@ export function JoinProteinClubBanner() {
 
             <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row md:justify-start">
               <Link
-                to={user ? "/protein-club/my-club" : "/protein-club/register"}
+                to={user ? "/protein-club/my-club" : "/protein-club"}
                 className="ep-btn-sm ep-btn-primary"
               >
                 {user ? "Open My Protein Club" : "Join Free"} <ArrowRight size={16} />

@@ -72,28 +72,18 @@ export function bmiTone(bmiClass = "") {
   return NEUTRAL_TONE;
 }
 
-// Adult rule: weight adjusted to a healthy BMI, then x 0.83 (x 1.0 at 60+).
-function adultProtein(weightKg, bmi, age) {
-  let weightUsed = weightKg;
-  let weightNote = "Actual weight";
-
-  if (bmi > 25) {
-    weightUsed = (weightKg * 23) / bmi;
-    weightNote = "Weight at BMI 23";
-  } else if (bmi < 18.5) {
-    weightUsed = (weightKg * 18.5) / bmi;
-    weightNote = "Weight at BMI 18.5";
-  }
-
+// Adult rule: the weight entered x 0.83 g/kg (x 1.0 at 60+), for every
+// weight. No BMI adjustment is made.
+function adultProtein(weightKg, age) {
   const factor = age >= SENIOR_AGE ? SENIOR_PROTEIN_FACTOR : ADULT_PROTEIN_FACTOR;
   // Exact grams are computed from the weight shown (1 decimal), as in the
   // worked example: 66.5 kg x 0.83 = 55 g.
-  const shownWeight = round1(weightUsed);
+  const shownWeight = round1(weightKg);
   const grams = shownWeight * factor;
 
   return {
     grams,
-    breakdown: `${weightNote} ${shownWeight} kg × ${factor.toFixed(2)} g/kg${
+    breakdown: `${shownWeight} kg × ${factor.toFixed(2)} g/kg${
       age >= SENIOR_AGE ? " (age 60+)" : ""
     }`,
   };
@@ -206,7 +196,7 @@ export function calculateProtein(input) {
     case "Adult":
     default: {
       bmiClass = adultBmiClass(bmi);
-      const adult = adultProtein(weightKg, bmi, age);
+      const adult = adultProtein(weightKg, age);
       grams = adult.grams;
       breakdown = adult.breakdown;
       break;
@@ -223,4 +213,70 @@ export function calculateProtein(input) {
     breakdown,
     reviewReasons,
   };
+}
+
+// ---- Calculator form helpers (shared by the Home and Protein Club forms) ----
+
+// Typed input: whole numbers only (age), up to 3 digits.
+export const cleanWholeNumber = (value) => String(value).replace(/\D/g, "").slice(0, 3);
+
+// Typed input: digits and one decimal point (height, weight), up to 6 characters.
+export function cleanDecimal(value) {
+  let text = String(value).replace(/[^\d.]/g, "");
+  const dot = text.indexOf(".");
+  if (dot !== -1) text = text.slice(0, dot + 1) + text.slice(dot + 1).replace(/\./g, "");
+  return text.slice(0, 6);
+}
+
+/**
+ * Checks every field and returns one message per field that has a problem,
+ * e.g. { age: "...", weight: "..." }. An empty object means the form is valid.
+ */
+export function validateCalculatorForm({
+  profile,
+  age,
+  ageMin,
+  ageMax,
+  height,
+  heightUnit,
+  weight,
+  weightUnit,
+  lactation,
+}) {
+  const errors = {};
+  const a = Number(age);
+  const h = Number(height);
+  const w = Number(weight);
+
+  if (age === "" || age === null) {
+    errors.age = "Please enter your age.";
+  } else if (!Number.isFinite(a) || a < ageMin || a > ageMax) {
+    errors.age = `Age must be between ${ageMin} and ${ageMax} years.`;
+  }
+
+  if (height === "" || height === null) {
+    errors.height = "Please enter your height.";
+  } else if (!Number.isFinite(h) || h <= 0) {
+    errors.height = "Please enter a valid height.";
+  } else if (heightUnit === "cm" && (h < 50 || h > 249)) {
+    errors.height = "Height must be 50–249 cm.";
+  } else if (heightUnit === "ft" && (h < 2 || h > 11.9)) {
+    errors.height = "Height must be 2–11.9 ft.";
+  }
+
+  if (weight === "" || weight === null) {
+    errors.weight = "Please enter your weight.";
+  } else if (!Number.isFinite(w) || w <= 0) {
+    errors.weight = "Please enter a valid weight.";
+  } else if (weightUnit === "kg" && (w < 5 || w > 209)) {
+    errors.weight = "Weight must be 5–209 kg.";
+  } else if (weightUnit === "lb" && (w < 11 || w > 419)) {
+    errors.weight = "Weight must be 11–419 lb.";
+  }
+
+  if (profile === "Feeding Mother" && !lactation) {
+    errors.lactation = "Please select how many months since delivery.";
+  }
+
+  return errors;
 }

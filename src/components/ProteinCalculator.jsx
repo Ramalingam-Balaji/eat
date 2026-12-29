@@ -799,7 +799,20 @@ import {
   TRIMESTERS,
   bmiTone,
   calculateProtein,
+  cleanDecimal,
+  cleanWholeNumber,
+  validateCalculatorForm,
 } from "../utils/proteinCalculator";
+
+// Red message shown under a field that is missing or out of range.
+function FieldError({ id, message }) {
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-xs font-semibold leading-snug text-red-600">
+      {message}
+    </p>
+  );
+}
 
 const PROFILES = [
   "Adult",
@@ -819,7 +832,7 @@ const PROFILE_ICONS = {
 
 // Short line under the profile tabs telling the user which rule is used.
 const PROFILE_HINTS = {
-  Adult: `Healthy-weight based · ${ADULT_PROTEIN_FACTOR} g per kg (1.0 g at 60+)`,
+  Adult: `Weight × ${ADULT_PROTEIN_FACTOR} g per kg (1.0 g at 60+)`,
   Kid: "Fixed ICMR-NIN 2020 values by age and gender",
   "Pregnant Woman": `Weight × ${ADULT_PROTEIN_FACTOR} g per kg + extra for the trimester`,
   "Feeding Mother": `Weight × ${ADULT_PROTEIN_FACTOR} g per kg + extra for months after delivery`,
@@ -931,7 +944,8 @@ function OptionGroup({ title, helper, options, value, onChange, columns = 3 }) {
 
 export default function BMISection({ showToast }) {
   const [profile, setProfile] = useState("Adult");
-  const [age, setAge] = useState("");
+  // Starts with the profile's default age, shown in the box.
+  const [age, setAge] = useState(() => String(getAgeRange("Adult").defaultAge));
   const [heightUnit, setHeightUnit] = useState("cm");
   const [height, setHeight] = useState("");
   const [weightUnit, setWeightUnit] = useState("kg");
@@ -940,6 +954,15 @@ export default function BMISection({ showToast }) {
   const [trimester, setTrimester] = useState(null);
   const [lactation, setLactation] = useState(null);
   const [result, setResult] = useState(null);
+  const [errors, setErrors] = useState({});
+
+  const clearError = (field) =>
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
 
   const notify = (message) => {
     if (typeof showToast === "function") {
@@ -956,7 +979,8 @@ export default function BMISection({ showToast }) {
   const handleProfileChange = (nextProfile) => {
     if (nextProfile === profile) return;
     setProfile(nextProfile);
-    setAge("");
+    setAge(String(getAgeRange(nextProfile).defaultAge));
+    setErrors({});
     invalidateResult();
   };
 
@@ -970,61 +994,22 @@ export default function BMISection({ showToast }) {
     return weightUnit === "kg" ? value : value * 0.45359237;
   };
 
+  // Checks every field and shows a red message under each one with a problem.
   const validateForm = () => {
-    const ageValue = Number(age);
-    const heightValue = Number(height);
-    const weightValue = Number(weight);
-
     const { min: ageMin, max: ageMax } = getAgeRange(profile);
-
-    if (
-      age === "" ||
-      !Number.isFinite(ageValue) ||
-      ageValue < ageMin ||
-      ageValue > ageMax
-    ) {
-      notify(
-        `For the ${profile} profile, age must be between ${ageMin} and ${ageMax} years.`,
-      );
-      return false;
-    }
-
-    if (!Number.isFinite(heightValue) || heightValue <= 0) {
-      notify("Please enter a valid height.");
-      return false;
-    }
-
-    if (heightUnit === "cm" && (heightValue < 50 || heightValue > 249)) {
-      notify("Height must be between 50 and 249 cm.");
-      return false;
-    }
-
-    if (heightUnit === "ft" && (heightValue < 2 || heightValue > 11.9)) {
-      notify("Height must be between 2 and 11.9 ft.");
-      return false;
-    }
-
-    if (!Number.isFinite(weightValue) || weightValue <= 0) {
-      notify("Please enter a valid weight.");
-      return false;
-    }
-
-    if (weightUnit === "kg" && (weightValue < 5 || weightValue > 209)) {
-      notify("Weight must be between 5 and 209 kg.");
-      return false;
-    }
-
-    if (weightUnit === "lb" && (weightValue < 11 || weightValue > 419)) {
-      notify("Weight must be between 11 and 419 lb.");
-      return false;
-    }
-
-    if (profile === "Feeding Mother" && !lactation) {
-      notify("Please select how many months it has been since delivery.");
-      return false;
-    }
-
-    return true;
+    const nextErrors = validateCalculatorForm({
+      profile,
+      age,
+      ageMin,
+      ageMax,
+      height,
+      heightUnit,
+      weight,
+      weightUnit,
+      lactation,
+    });
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
   const handleCalculate = () => {
@@ -1092,7 +1077,8 @@ export default function BMISection({ showToast }) {
 
   const stepAge = (delta) => {
     const base = Number.isFinite(ageNumber) && age !== "" ? ageNumber : ageMin;
-    setAge(Math.min(ageMax, Math.max(ageMin, base + delta)));
+    setAge(String(Math.min(ageMax, Math.max(ageMin, base + delta))));
+    clearError("age");
     invalidateResult();
   };
 
@@ -1252,9 +1238,13 @@ export default function BMISection({ showToast }) {
                 value={lactation}
                 onChange={(next) => {
                   setLactation(next);
+                  clearError("lactation");
                   invalidateResult();
                 }}
               />
+            )}
+            {profile === "Feeding Mother" && (
+              <FieldError id="calculator-lactation-error" message={errors.lactation} />
             )}
 
             {/* AGE */}
@@ -1285,28 +1275,20 @@ export default function BMISection({ showToast }) {
                 <div className="flex flex-1 items-center justify-center gap-1">
                   <input
                     id="calculator-age"
-                    type="number"
+                    type="text"
                     inputMode="numeric"
-                    min={ageMin}
-                    max={ageMax}
+                    autoComplete="off"
                     value={age}
                     onChange={(event) => {
-                      const value = event.target.value;
-                      setAge(value === "" ? "" : Math.trunc(Number(value)));
+                      setAge(cleanWholeNumber(event.target.value));
+                      clearError("age");
                       invalidateResult();
                     }}
-                    onBlur={() => {
-                      // An empty box keeps its "0" placeholder.
-                      if (age === "") return;
-                      if (!Number.isFinite(ageNumber)) {
-                        setAge(ageMin);
-                      } else {
-                        setAge(Math.min(ageMax, Math.max(ageMin, ageNumber)));
-                      }
-                    }}
                     placeholder="0"
-                    className="w-16 appearance-none border-0 bg-transparent p-0 text-center text-sm font-semibold text-theme-ink outline-none placeholder:text-theme-ink-muted/50 focus:ring-0"
+                    className="no-focus-ring w-16 appearance-none border-0 bg-transparent p-0 text-center text-sm font-semibold text-theme-ink outline-none placeholder:text-theme-ink-muted focus:ring-0"
                     aria-label="Enter age in years"
+                    aria-invalid={Boolean(errors.age)}
+                    aria-describedby={errors.age ? "calculator-age-error" : undefined}
                   />
                 </div>
 
@@ -1320,6 +1302,7 @@ export default function BMISection({ showToast }) {
                   +
                 </button>
               </div>
+              <FieldError id="calculator-age-error" message={errors.age} />
             </div>
 
             {/* HEIGHT, WEIGHT, BMI AND PROTEIN */}
@@ -1331,20 +1314,24 @@ export default function BMISection({ showToast }) {
                 </label>
 
                 <input
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min={heightUnit === "cm" ? 50 : 2}
-                  max={heightUnit === "cm" ? 249 : 11.9}
-                  step={heightUnit === "cm" ? 1 : 0.1}
+                  autoComplete="off"
                   value={height}
                   onChange={(event) => {
-                    setHeight(event.target.value);
+                    setHeight(cleanDecimal(event.target.value));
+                    clearError("height");
                     invalidateResult();
                   }}
                   aria-label={`Height in ${heightUnit}`}
-                  placeholder="0"
-                  className="mt-2 h-10 w-full min-w-0 rounded-xl bg-theme-surface/70 px-2 text-sm font-medium text-theme-ink outline-none placeholder:text-theme-ink-muted/50 focus:ring-2 focus:ring-theme-primary"
+                  aria-invalid={Boolean(errors.height)}
+                  aria-describedby={errors.height ? "calculator-height-error" : undefined}
+                  placeholder={heightUnit === "cm" ? "e.g. 170" : "e.g. 5.6"}
+                  className={`no-focus-ring mt-2 h-10 w-full min-w-0 rounded-xl bg-theme-surface/70 px-2 text-sm font-medium text-theme-ink outline-none placeholder:text-theme-ink-muted ${
+                    errors.height ? "ring-1 ring-red-400" : ""
+                  }`}
                 />
+                <FieldError id="calculator-height-error" message={errors.height} />
 
                 <div className="mt-2 flex items-center rounded-xl bg-theme-surface/70 p-0.5">
                   <button
@@ -1372,20 +1359,24 @@ export default function BMISection({ showToast }) {
                 </label>
 
                 <input
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min={weightUnit === "kg" ? 5 : 11}
-                  max={weightUnit === "kg" ? 209 : 419}
-                  step="0.1"
+                  autoComplete="off"
                   value={weight}
                   onChange={(event) => {
-                    setWeight(event.target.value);
+                    setWeight(cleanDecimal(event.target.value));
+                    clearError("weight");
                     invalidateResult();
                   }}
                   aria-label={`Weight in ${weightUnit}`}
-                  placeholder="0"
-                  className="mt-2 h-10 w-full min-w-0 rounded-xl bg-theme-surface/70 px-2 text-sm font-medium text-theme-ink outline-none placeholder:text-theme-ink-muted/50 focus:ring-2 focus:ring-theme-primary"
+                  aria-invalid={Boolean(errors.weight)}
+                  aria-describedby={errors.weight ? "calculator-weight-error" : undefined}
+                  placeholder={weightUnit === "kg" ? "e.g. 65" : "e.g. 143"}
+                  className={`no-focus-ring mt-2 h-10 w-full min-w-0 rounded-xl bg-theme-surface/70 px-2 text-sm font-medium text-theme-ink outline-none placeholder:text-theme-ink-muted ${
+                    errors.weight ? "ring-1 ring-red-400" : ""
+                  }`}
                 />
+                <FieldError id="calculator-weight-error" message={errors.weight} />
 
                 <div className="mt-2 flex items-center rounded-xl bg-theme-surface/70 p-0.5">
                   <button

@@ -934,9 +934,9 @@ export default function ProteinClub() {
       </section>
 
       {/* 3. PROTEIN CALCULATOR */}
-      <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
+      {/* <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
         <ClubProteinCalculator />
-      </section>
+      </section> */}
 
       {/* 4. 21-DAY PROTEIN CHALLENGE + FAMILY GAME */}
       <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">

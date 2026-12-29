@@ -925,7 +925,7 @@ export default function Franchise() {
 
       {/* ========================= EARNINGS =========================== */}
       <section className="px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary px-5 py-7 text-white shadow-soft sm:px-8 sm:py-9 lg:grid-cols-[1.25fr_1fr_1fr] lg:items-center lg:gap-x-8 lg:gap-y-6 lg:px-10 lg:py-10">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary px-5 py-7 text-white shadow-soft sm:px-8 sm:py-9 lg:grid-cols-[minmax(0,1.3fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:gap-y-6 lg:px-10 lg:py-10">
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5" />
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/[0.04]" />
 
@@ -937,7 +937,7 @@ export default function Franchise() {
                   <span
                     key={h}
                     style={{ height: `${h}%` }}
-                    className="flex-1 rounded-t-md bg-white"
+                    className="flex-1 rounded-t-md bg-gradient-to-t from-white/50 to-white/90"
                   />
                 ))}
               </div>
@@ -948,7 +948,7 @@ export default function Franchise() {
               />
             </div>
             <div>
-              <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              <h2 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[34px]">
                 How Much Can You Earn?
               </h2>
               <p className="mt-1.5 text-base font-medium leading-6 text-white/85 sm:text-lg">
@@ -962,8 +962,8 @@ export default function Franchise() {
             <p className="text-sm font-semibold text-white/85 sm:text-base">
               Typical Earning Potential*
             </p>
-            <p className="mt-1 text-3xl font-extrabold leading-tight text-theme-accent-gold min-[480px]:text-4xl sm:text-5xl">
-              <span className="min-[400px]:whitespace-nowrap">₹50,000 – ₹3,00,000</span>
+            <p className="mt-1 text-[30px] font-extrabold leading-tight text-theme-accent-gold min-[480px]:text-[36px] sm:text-[42px]">
+              <span className="min-[480px]:whitespace-nowrap">₹50,000 – ₹3,00,000</span>
             </p>
             <p className="text-base font-semibold text-white/85 sm:text-lg">per month</p>
           </div>
@@ -972,7 +972,7 @@ export default function Franchise() {
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/25 bg-white/10">
               <CalendarDays size={26} className="text-white" />
             </span>
-            <p className="text-base font-medium leading-6 text-white/90">
+            <p className="text-sm font-medium leading-6 text-white/90 sm:text-[15px]">
               Example: With ₹5 Lakhs (Area Franchise), you can potentially earn{" "}
               <span className="block text-lg font-extrabold text-white sm:text-xl">
                 ₹50,000 – ₹1,00,000/month*
@@ -1001,7 +1001,7 @@ export default function Franchise() {
                     <p className="text-base font-extrabold leading-6 sm:text-lg">
                       {index + 1}. {title}
                     </p>
-                    <p className="mt-1 text-base font-medium leading-6 text-white/80">
+                    <p className="mt-1 text-sm font-medium leading-6 text-white/80 sm:text-[15px]">
                       {text}
                     </p>
                   </div>

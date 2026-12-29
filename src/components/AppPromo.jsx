@@ -53,10 +53,11 @@ export default function AppPromo() {
           </div>
         </div>
         <div className="relative h-[240px] pt-4 sm:h-[300px] md:h-[350px]">
-          {/* Phones only (transparent background), sitting on the section edge */}
+          {/* Phones only (transparent background), sitting on the section edge.
+              The screens show the real EatProtein app (home and calculator). */}
           <img
-            src="/assets/app-phones-cutout.webp"
-            alt="EatProtein mobile app"
+            src="/assets/app-phones-screens.webp"
+            alt="EatProtein mobile app home and protein calculator screens"
             loading="lazy"
             decoding="async"
             className="absolute bottom-0 left-1/2 h-[calc(100%-1rem)] w-auto max-w-none -translate-x-1/2 object-contain drop-shadow-[0_20px_30px_rgb(0_75_69/0.18)]"

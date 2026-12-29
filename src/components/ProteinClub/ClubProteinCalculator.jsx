@@ -22,6 +22,9 @@ import {
   TRIMESTERS,
   bmiTone,
   calculateProtein,
+  cleanDecimal,
+  cleanWholeNumber,
+  validateCalculatorForm,
 } from "../../utils/proteinCalculator";
 
 // Same rules and limits as the Home page calculator (components/ProteinCalculator.jsx).
@@ -34,7 +37,7 @@ const PROFILES = [
 ];
 
 const PROFILE_HINTS = {
-  Adult: `Healthy-weight based · ${ADULT_PROTEIN_FACTOR} g/kg (1.0 g at 60+)`,
+  Adult: `Weight × ${ADULT_PROTEIN_FACTOR} g/kg (1.0 g at 60+)`,
   Kid: "Fixed ICMR-NIN 2020 values by age and gender",
   "Pregnant Woman": `Weight × ${ADULT_PROTEIN_FACTOR} g/kg + trimester extra`,
   "Feeding Mother": `Weight × ${ADULT_PROTEIN_FACTOR} g/kg + extra after delivery`,
@@ -60,7 +63,17 @@ const CM_PER_FT = 30.48;
 
 const fieldLabel = "mb-1 block text-xs font-semibold text-theme-ink-muted";
 const metricInput =
-  "w-full min-w-0 bg-transparent text-xl font-extrabold tabular-nums text-protein-dark outline-none placeholder:text-theme-ink-muted/40";
+  "no-focus-ring w-full min-w-0 bg-transparent text-xl font-extrabold tabular-nums text-protein-dark outline-none placeholder:text-base placeholder:font-semibold placeholder:text-theme-ink-muted";
+
+// Red message shown under a field that is missing or out of range.
+function FieldError({ id, message }) {
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-xs font-semibold leading-snug text-red-600">
+      {message}
+    </p>
+  );
+}
 
 function Segmented({ options, value, onChange, label }) {
   return (
@@ -118,14 +131,23 @@ function UnitToggle({ options, value, onChange }) {
   );
 }
 
-function MetricTile({ label, right, children }) {
+function MetricTile({ label, right, error, errorId, children }) {
   return (
-    <div className="rounded-xl border border-theme-border bg-white px-3 py-2 shadow-sm transition focus-within:border-theme-primary focus-within:ring-2 focus-within:ring-theme-primary/15">
+    <div>
+    <div
+      className={`rounded-xl border bg-white px-3 py-2 shadow-sm transition focus-within:ring-2 ${
+        error
+          ? "border-red-400 focus-within:ring-red-200"
+          : "border-theme-border focus-within:border-theme-primary focus-within:ring-theme-primary/15"
+      }`}
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-theme-ink-muted">{label}</span>
         {right}
       </div>
       <div className="mt-1">{children}</div>
+    </div>
+    <FieldError id={errorId} message={error} />
     </div>
   );
 }
@@ -160,7 +182,8 @@ function ProteinRing({ grams }) {
 
 export default function ClubProteinCalculator() {
   const [profile, setProfile] = useState("Adult");
-  const [age, setAge] = useState("");
+  // Starts with the profile's default age, shown in the box.
+  const [age, setAge] = useState(() => String(AGE_RANGES.Adult.defaultAge));
   const [heightUnit, setHeightUnit] = useState("cm");
   const [height, setHeight] = useState("");
   const [weightUnit, setWeightUnit] = useState("kg");
@@ -169,27 +192,36 @@ export default function ClubProteinCalculator() {
   const [trimester, setTrimester] = useState(null);
   const [lactation, setLactation] = useState(null);
   const [result, setResult] = useState(null);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
 
   const { min: ageMin, max: ageMax } = AGE_RANGES[profile];
 
   // Any change clears the old answer, as on the Home calculator.
   const reset = () => {
     setResult(null);
-    setError("");
   };
+
+  const clearError = (field) =>
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
 
   const handleProfileChange = (next) => {
     if (next === profile) return;
     setProfile(next);
-    setAge("");
+    setAge(String(AGE_RANGES[next].defaultAge));
+    setErrors({});
     reset();
   };
 
   const stepAge = (delta) => {
     const current = Number(age);
     const base = age !== "" && Number.isFinite(current) ? current : ageMin;
-    setAge(Math.min(ageMax, Math.max(ageMin, base + delta)));
+    setAge(String(Math.min(ageMax, Math.max(ageMin, base + delta))));
+    clearError("age");
     reset();
   };
 
@@ -213,34 +245,24 @@ export default function ClubProteinCalculator() {
     reset();
   };
 
-  const validate = () => {
-    const a = Number(age);
-    const h = Number(height);
-    const w = Number(weight);
-
-    if (age === "" || !Number.isFinite(a) || a < ageMin || a > ageMax) {
-      return `For the ${profile} profile, age must be between ${ageMin} and ${ageMax} years.`;
-    }
-    if (!Number.isFinite(h) || h <= 0) return "Please enter a valid height.";
-    if (heightUnit === "cm" && (h < 50 || h > 249)) return "Height must be between 50 and 249 cm.";
-    if (heightUnit === "ft" && (h < 2 || h > 11.9)) return "Height must be between 2 and 11.9 ft.";
-    if (!Number.isFinite(w) || w <= 0) return "Please enter a valid weight.";
-    if (weightUnit === "kg" && (w < 5 || w > 209)) return "Weight must be between 5 and 209 kg.";
-    if (weightUnit === "lb" && (w < 11 || w > 419)) return "Weight must be between 11 and 419 lb.";
-    if (profile === "Feeding Mother" && !lactation) {
-      return "Please select how many months it has been since delivery.";
-    }
-    return "";
-  };
-
   const handleCalculate = () => {
-    const message = validate();
-    if (message) {
-      setError(message);
+    // Checks every field and shows a red message under each one with a problem.
+    const nextErrors = validateCalculatorForm({
+      profile,
+      age,
+      ageMin,
+      ageMax,
+      height,
+      heightUnit,
+      weight,
+      weightUnit,
+      lactation,
+    });
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) {
       setResult(null);
       return;
     }
-    setError("");
 
     const weightKg = weightUnit === "kg" ? Number(weight) : Number(weight) * LB_PER_KG;
     const heightCm = heightUnit === "cm" ? Number(height) : Number(height) * CM_PER_FT;
@@ -330,6 +352,8 @@ export default function ClubProteinCalculator() {
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <MetricTile
             label="Age"
+            error={errors.age}
+            errorId="club-age-error"
             right={<span className="text-xs font-semibold text-theme-ink-muted">{ageMin}–{ageMax} yrs</span>}
           >
             <div className="flex items-center gap-1.5">
@@ -342,17 +366,19 @@ export default function ClubProteinCalculator() {
                 <Minus size={14} />
               </button>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={ageMin}
-                max={ageMax}
+                autoComplete="off"
                 value={age}
                 onChange={(e) => {
-                  setAge(e.target.value);
+                  setAge(cleanWholeNumber(e.target.value));
+                  clearError("age");
                   reset();
                 }}
                 aria-label="Age in years"
-                placeholder="0"
+                aria-invalid={Boolean(errors.age)}
+                aria-describedby={errors.age ? "club-age-error" : undefined}
+                placeholder="Age"
                 className={`${metricInput} text-center`}
               />
               <button
@@ -368,22 +394,25 @@ export default function ClubProteinCalculator() {
 
           <MetricTile
             label="Height"
+            error={errors.height}
+            errorId="club-height-error"
             right={<UnitToggle options={["cm", "ft"]} value={heightUnit} onChange={handleHeightUnitChange} />}
           >
             <div className="flex items-baseline gap-1">
               <input
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step={heightUnit === "cm" ? 1 : 0.1}
-                min={heightUnit === "cm" ? 50 : 2}
-                max={heightUnit === "cm" ? 249 : 11.9}
+                autoComplete="off"
                 value={height}
                 onChange={(e) => {
-                  setHeight(e.target.value);
+                  setHeight(cleanDecimal(e.target.value));
+                  clearError("height");
                   reset();
                 }}
                 aria-label={`Height in ${heightUnit}`}
-                placeholder="0"
+                aria-invalid={Boolean(errors.height)}
+                aria-describedby={errors.height ? "club-height-error" : undefined}
+                placeholder={heightUnit === "cm" ? "e.g. 170" : "e.g. 5.6"}
                 className={metricInput}
               />
               <span className="text-sm font-bold text-theme-ink-muted">{heightUnit}</span>
@@ -392,21 +421,25 @@ export default function ClubProteinCalculator() {
 
           <MetricTile
             label="Weight"
+            error={errors.weight}
+            errorId="club-weight-error"
             right={<UnitToggle options={["kg", "lb"]} value={weightUnit} onChange={handleWeightUnitChange} />}
           >
             <div className="flex items-baseline gap-1">
               <input
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min={weightUnit === "kg" ? 5 : 11}
-                max={weightUnit === "kg" ? 209 : 419}
+                autoComplete="off"
                 value={weight}
                 onChange={(e) => {
-                  setWeight(e.target.value);
+                  setWeight(cleanDecimal(e.target.value));
+                  clearError("weight");
                   reset();
                 }}
                 aria-label={`Weight in ${weightUnit}`}
-                placeholder="0"
+                aria-invalid={Boolean(errors.weight)}
+                aria-describedby={errors.weight ? "club-weight-error" : undefined}
+                placeholder={weightUnit === "kg" ? "e.g. 65" : "e.g. 143"}
                 className={metricInput}
               />
               <span className="text-sm font-bold text-theme-ink-muted">{weightUnit}</span>
@@ -454,18 +487,14 @@ export default function ClubProteinCalculator() {
               value={lactation}
               onChange={(v) => {
                 setLactation(v);
+                clearError("lactation");
                 reset();
               }}
             />
+            <FieldError id="club-lactation-error" message={errors.lactation} />
           </div>
         )}
 
-        {error && (
-          <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
-            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-            {error}
-          </p>
-        )}
 
         <button
           type="button"
@@ -482,7 +511,6 @@ export default function ClubProteinCalculator() {
       <div className="lg:col-span-3 lg:border-l lg:border-theme-border lg:pl-6">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-protein-dark via-protein-hover to-protein-green p-4 text-white shadow-xl">
           <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32 rounded-full bg-theme-surface-alt blur-2xl" />
 
           <div className="relative flex items-center gap-4">
             <ProteinRing grams={grams} />

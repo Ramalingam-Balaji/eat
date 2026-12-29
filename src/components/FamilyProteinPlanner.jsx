@@ -2,7 +2,7 @@ import { Apple, BarChart3, Bell, Play, Target, Users } from "lucide-react";
 import SectionTag from "./SectionTag";
 
 // Images live in public/assets.
-const APP_SCREEN = "/assets/family-protein-planner-app.webp";
+const APP_SCREEN = "/assets/family-protein-planner-app-hd.webp";
 const APP_ICON = "/assets/eatprotein-new-icon.png";
 // Photo: Pexels, photo 9345665 by Anna Pou (free under the Pexels license).
 const FAMILY_PHOTO = "/assets/family-protein-meal.webp";
@@ -68,14 +68,15 @@ export default function FamilyProteinPlanner() {
           <div className="relative min-w-0 lg:h-full">
             <div className="flex flex-col gap-4 sm:h-[480px] sm:flex-row sm:gap-6 lg:absolute lg:inset-0 lg:h-auto">
               {/* Phone mockup with the real app screen, tilted toward the text */}
-              <div className="h-[420px] shrink-0 -rotate-[4deg] self-center rounded-[2rem] bg-theme-ink p-1.5 shadow-2xl shadow-theme-primary-dark/30 [backface-visibility:hidden] sm:-my-[22px] sm:h-[calc(100%+44px)] sm:self-auto lg:-my-[30px] lg:h-[calc(100%+60px)]">
+              <div className="h-[420px] shrink-0 -rotate-[4deg] self-center rounded-[2rem] bg-theme-ink p-1.5 shadow-2xl shadow-theme-primary-dark/30 sm:-my-[22px] sm:h-[calc(100%+44px)] sm:self-auto lg:-my-[30px] lg:h-[calc(100%+60px)]">
                 <div className="relative h-full overflow-hidden rounded-[1.65rem] bg-white">
                   <span className="absolute left-1/2 top-1.5 z-10 h-3.5 w-16 -translate-x-1/2 rounded-full bg-theme-ink" />
                   <img
                     src={APP_SCREEN}
                     alt="Family Protein Planner screen in the EatProtein app"
                     loading="lazy"
-                    className="block h-full w-auto max-w-none pt-4 [image-rendering:-webkit-optimize-contrast]"
+                    decoding="async"
+                    className="block h-full w-auto max-w-none pt-4"
                   />
                 </div>
               </div>

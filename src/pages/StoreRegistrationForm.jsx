@@ -4937,7 +4937,7 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
           <button
             type="button"
             onClick={() => navigate("/store-registration")}
-            className="mb-2 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-theme-primary-dark transition hover:bg-theme-surface-alt"
+            className="tap-target mb-2 inline-flex items-center gap-2 self-start px-1 py-2 text-sm font-bold text-theme-primary-dark transition-colors hover:text-theme-accent"
           >
             <ArrowLeft size={18} />
             Back to Store Partner
