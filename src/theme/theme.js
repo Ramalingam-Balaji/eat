@@ -51,7 +51,7 @@ export const ACTIVE_THEME = {
     textMuted: "#4A5654",
 
     // Footer & Dark Overlays
-    footerBg: "#036B66", // logo teal (Primary Green)
+    footerBg: "#025450", // logo teal #036B66, a little darker
     footerText: "#E6F4F2",
 
     // Selection & Scrollbar

@@ -1,10 +1,10 @@
 export const navItems = [
   { label: "Home", id: "home", type: "section" },
-  // {
-  //   label: "Protein Club",
-  //   path: "/protein-club",
-  //   type: "route",
-  // },
+  {
+    label: "Protein Club",
+    path: "/protein-club",
+    type: "route",
+  },
   {
     label: "Protein Calculator",
     id: "protein-calculator",

@@ -24,13 +24,13 @@ export default function Home() {
           <HeroSection />
         </section>
 
-        {/* <section id="protein-club" className="scroll-mt-24">
+        <section id="protein-club" className="scroll-mt-24">
           <ProteinClub />
         </section>
 
         <section id="how-protein-club-works" className="scroll-mt-24">
           <HowProteinClubWorks />
-        </section> */}
+        </section>
 
         <section id="protein-calculator" className="scroll-mt-24">
           <ProteinCalculator />
@@ -68,9 +68,9 @@ export default function Home() {
         </section>
 
         {/* Community Success Stories + Join Protein Club banner */}
-        {/* <div>
+        <div>
           <ProteinClubBottomSections />
-        </div> */}
+        </div>
 
         
       </main>

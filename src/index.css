@@ -176,7 +176,7 @@ button {
   --theme-border-strong: 125 181 175;
   --theme-text: 18 24 23;
   --theme-text-muted: 74 86 84;
-  --theme-footer-bg: 3 107 102; /* logo teal #036B66 */
+  --theme-footer-bg: 2 84 80; /* #025450: logo teal, a little darker */
   --theme-footer-text: 230 244 242;
   --theme-selection-bg-hex: #e3f2ef;
   --theme-selection-text-hex: #121817;
